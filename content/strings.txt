@@ -1,0 +1,163 @@
+@@task strings-reversewords | 1 | عكس ترتيب الكلمات
+@@desc
+اكتب دالة `ReverseWords(s string) string` تعكس **ترتيب الكلمات** (وليس الحروف) في الجملة.
+
+- المسافات الزائدة تُختزل إلى مسافة واحدة بين الكلمات.
+- لا مسافات في البداية أو النهاية.
+
+مثال: `"  hello   world go "` ← `"go world hello"`.
+@@hint
+`strings.Fields` تقسم النص وتتجاهل المسافات الزائدة، ثم اعكس الـ slice وأعد الدمج بـ `strings.Join(words, " ")`.
+@@starter
+package solution
+
+// ReverseWords reverses the order of words in s.
+func ReverseWords(s string) string {
+	// TODO
+	return ""
+}
+@@test
+package solution
+
+import "testing"
+
+func TestReverseWords(t *testing.T) {
+	cases := map[string]string{
+		"hello world go":     "go world hello",
+		"  hello   world go ": "go world hello",
+		"single":             "single",
+		"":                   "",
+		"   ":                "",
+		"أنا أحب Go":         "Go أحب أنا",
+	}
+	for in, want := range cases {
+		if got := ReverseWords(in); got != want {
+			t.Errorf("ReverseWords(%q) = %q, المطلوب %q", in, got, want)
+		}
+	}
+}
+@@solution
+package solution
+
+import "strings"
+
+func ReverseWords(s string) string {
+	w := strings.Fields(s)
+	for i, j := 0, len(w)-1; i < j; i, j = i+1, j-1 {
+		w[i], w[j] = w[j], w[i]
+	}
+	return strings.Join(w, " ")
+}
+
+@@task strings-palindrome | 2 | الكلمة المتناظرة
+@@desc
+اكتب دالة `IsPalindrome(s string) bool` ترجع `true` إذا كان النص يُقرأ بنفس الشكل من الاتجاهين، مع:
+
+- تجاهل حالة الأحرف.
+- تجاهل أي شيء ليس حرفًا أو رقمًا (مسافات، علامات ترقيم).
+
+أمثلة:
+- `"A man, a plan, a canal: Panama"` ← `true`
+- `"race a car"` ← `false`
+- النص الفارغ ← `true`
+@@hint
+حوّل النص إلى `[]rune` من الحروف والأرقام فقط (`unicode.IsLetter`, `unicode.IsDigit`, `unicode.ToLower`) ثم قارن من الطرفين.
+@@starter
+package solution
+
+// IsPalindrome ignores case and any non letter/digit characters.
+func IsPalindrome(s string) bool {
+	// TODO
+	return false
+}
+@@test
+package solution
+
+import "testing"
+
+func TestIsPalindrome(t *testing.T) {
+	cases := map[string]bool{
+		"A man, a plan, a canal: Panama": true,
+		"race a car":                     false,
+		"":                               true,
+		"a":                              true,
+		"No 'x' in Nixon":                true,
+		"12321":                          true,
+		"12345":                          false,
+		"ab":                             false,
+		"!!!":                            true,
+		"ÀàÀ":                            true,
+	}
+	for in, want := range cases {
+		if got := IsPalindrome(in); got != want {
+			t.Errorf("IsPalindrome(%q) = %v, المطلوب %v", in, got, want)
+		}
+	}
+}
+@@solution
+package solution
+
+import "unicode"
+
+func IsPalindrome(s string) bool {
+	var r []rune
+	for _, c := range s {
+		if unicode.IsLetter(c) || unicode.IsDigit(c) {
+			r = append(r, unicode.ToLower(c))
+		}
+	}
+	for i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {
+		if r[i] != r[j] {
+			return false
+		}
+	}
+	return true
+}
+
+@@task strings-runes | 3 | بايتات أم حروف؟
+@@desc
+اكتب دالة `CountRunes(s string) (bytes, runes int)` ترجع **عدد البايتات** و**عدد الحروف** في النص.
+
+في Go النص `string` هو مجموعة بايتات UTF-8، لذلك:
+
+- `"hello"` ← `5, 5`
+- `"héllo"` ← `6, 5`
+- `"مرحبا"` ← `10, 5` (كل حرف عربي = بايتان)
+- `"😀"` ← `4, 1`
+@@hint
+`len(s)` يعطي البايتات. وللحروف: `utf8.RuneCountInString(s)` أو `len([]rune(s))`.
+@@starter
+package solution
+
+// CountRunes returns the number of bytes and the number of runes in s.
+func CountRunes(s string) (bytes, runes int) {
+	// TODO
+	return
+}
+@@test
+package solution
+
+import "testing"
+
+func TestCountRunes(t *testing.T) {
+	cases := []struct {
+		in           string
+		bytes, runes int
+	}{
+		{"", 0, 0}, {"hello", 5, 5}, {"héllo", 6, 5}, {"مرحبا", 10, 5}, {"😀", 4, 1}, {"Go مرحبا", 13, 8},
+	}
+	for _, c := range cases {
+		b, r := CountRunes(c.in)
+		if b != c.bytes || r != c.runes {
+			t.Errorf("CountRunes(%q) = (%d,%d), المطلوب (%d,%d)", c.in, b, r, c.bytes, c.runes)
+		}
+	}
+}
+@@solution
+package solution
+
+import "unicode/utf8"
+
+func CountRunes(s string) (bytes, runes int) {
+	return len(s), utf8.RuneCountInString(s)
+}

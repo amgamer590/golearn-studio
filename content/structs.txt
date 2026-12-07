@@ -1,0 +1,248 @@
+@@task structs-rectangle | 1 | المستطيل
+@@desc
+النوع `Rectangle` معرّف لك. أضف له دالتين (methods):
+
+- `Area() float64` — المساحة
+- `Perimeter() float64` — المحيط
+
+مثال: `Rectangle{Width: 3, Height: 4}` ← مساحة `12` ومحيط `14`.
+@@hint
+الـ method تُعرّف هكذا: `func (r Rectangle) Area() float64 { return r.Width * r.Height }`.
+@@starter
+package solution
+
+// Rectangle is an axis-aligned rectangle.
+type Rectangle struct {
+	Width  float64
+	Height float64
+}
+
+// Area returns the area of r.
+func (r Rectangle) Area() float64 {
+	// TODO
+	return 0
+}
+
+// Perimeter returns the perimeter of r.
+func (r Rectangle) Perimeter() float64 {
+	// TODO
+	return 0
+}
+@@test
+package solution
+
+import (
+	"math"
+	"testing"
+)
+
+func TestRectangle(t *testing.T) {
+	cases := []struct{ w, h, area, perim float64 }{{3, 4, 12, 14}, {0, 5, 0, 10}, {2.5, 2, 5, 9}, {1, 1, 1, 4}}
+	for _, c := range cases {
+		r := Rectangle{Width: c.w, Height: c.h}
+		if got := r.Area(); math.Abs(got-c.area) > 1e-9 {
+			t.Errorf("%+v.Area() = %v, المطلوب %v", r, got, c.area)
+		}
+		if got := r.Perimeter(); math.Abs(got-c.perim) > 1e-9 {
+			t.Errorf("%+v.Perimeter() = %v, المطلوب %v", r, got, c.perim)
+		}
+	}
+}
+@@solution
+package solution
+
+type Rectangle struct {
+	Width  float64
+	Height float64
+}
+
+func (r Rectangle) Area() float64      { return r.Width * r.Height }
+func (r Rectangle) Perimeter() float64 { return 2 * (r.Width + r.Height) }
+
+@@task structs-account | 2 | الحساب البنكي
+@@desc
+النوع `Account` معرّف لك. أضف له دالتين بـ **pointer receiver** (لأنهما تعدّلان الحالة):
+
+- `Deposit(amount float64)` — تضيف المبلغ للرصيد. تتجاهل المبالغ الصفرية أو السالبة.
+- `Withdraw(amount float64) bool` — تسحب المبلغ وترجع `true`. وإذا كان المبلغ غير موجب أو أكبر من الرصيد ترجع `false` ولا يتغير الرصيد.
+@@hint
+`func (a *Account) Deposit(amount float64) { ... }` — العلامة `*` تجعل التعديل يؤثر على الحساب الأصلي وليس على نسخة.
+@@starter
+package solution
+
+// Account is a simple bank account.
+type Account struct {
+	Balance float64
+}
+
+// Deposit adds amount to the balance (ignores amount <= 0).
+func (a *Account) Deposit(amount float64) {
+	// TODO
+}
+
+// Withdraw removes amount if funds allow it and reports success.
+func (a *Account) Withdraw(amount float64) bool {
+	// TODO
+	return false
+}
+@@test
+package solution
+
+import "testing"
+
+func TestAccount(t *testing.T) {
+	var a Account
+	a.Deposit(100)
+	a.Deposit(-50)
+	a.Deposit(0)
+	if a.Balance != 100 {
+		t.Fatalf("الرصيد = %v، المطلوب 100", a.Balance)
+	}
+	if !a.Withdraw(30) || a.Balance != 70 {
+		t.Errorf("Withdraw(30) فشلت، الرصيد %v", a.Balance)
+	}
+	if a.Withdraw(100) || a.Balance != 70 {
+		t.Errorf("Withdraw(100) يجب أن تفشل وتُبقي الرصيد 70، الرصيد %v", a.Balance)
+	}
+	if a.Withdraw(-5) || a.Withdraw(0) {
+		t.Error("لا يجوز سحب مبلغ غير موجب")
+	}
+	if !a.Withdraw(70) || a.Balance != 0 {
+		t.Errorf("سحب كل الرصيد فشل: %v", a.Balance)
+	}
+}
+
+func TestAccountPointer(t *testing.T) {
+	acc := &Account{Balance: 10}
+	acc.Deposit(5)
+	if acc.Balance != 15 {
+		t.Errorf("الرصيد = %v", acc.Balance)
+	}
+}
+@@solution
+package solution
+
+type Account struct {
+	Balance float64
+}
+
+func (a *Account) Deposit(amount float64) {
+	if amount > 0 {
+		a.Balance += amount
+	}
+}
+
+func (a *Account) Withdraw(amount float64) bool {
+	if amount <= 0 || amount > a.Balance {
+		return false
+	}
+	a.Balance -= amount
+	return true
+}
+
+@@task structs-stack | 3 | المكدّس (Stack)
+@@desc
+أنشئ نوع `Stack` لمكدّس أعداد صحيحة (آخر داخل ← أول خارج). النوع معرّف لك، أضف الدوال:
+
+- `Push(v int)` — إضافة عنصر.
+- `Pop() (int, bool)` — إزالة وإرجاع آخر عنصر، و`false` إذا كان فارغًا.
+- `Peek() (int, bool)` — قراءة آخر عنصر بدون إزالته.
+- `Len() int` — عدد العناصر.
+
+يجب أن يعمل المكدّس بقيمته الصفرية `var s Stack` بدون تهيئة.
+@@hint
+الـ slice الصفرية (nil) صالحة للاستخدام مع `append`. للإزالة: `s.items = s.items[:len(s.items)-1]`. استخدم pointer receivers.
+@@starter
+package solution
+
+// Stack is a LIFO stack of ints. The zero value is ready to use.
+type Stack struct {
+	items []int
+}
+
+// Push adds v to the top.
+func (s *Stack) Push(v int) {
+	// TODO
+}
+
+// Pop removes and returns the top element.
+func (s *Stack) Pop() (int, bool) {
+	// TODO
+	return 0, false
+}
+
+// Peek returns the top element without removing it.
+func (s *Stack) Peek() (int, bool) {
+	// TODO
+	return 0, false
+}
+
+// Len returns the number of elements.
+func (s *Stack) Len() int {
+	// TODO
+	return 0
+}
+@@test
+package solution
+
+import "testing"
+
+func TestStack(t *testing.T) {
+	var s Stack
+	if _, ok := s.Pop(); ok {
+		t.Error("Pop على مكدّس فارغ يجب أن ترجع false")
+	}
+	if _, ok := s.Peek(); ok {
+		t.Error("Peek على مكدّس فارغ يجب أن ترجع false")
+	}
+	for i := 1; i <= 3; i++ {
+		s.Push(i * 10)
+	}
+	if s.Len() != 3 {
+		t.Fatalf("Len = %d، المطلوب 3", s.Len())
+	}
+	if v, ok := s.Peek(); !ok || v != 30 {
+		t.Errorf("Peek = %d,%v", v, ok)
+	}
+	if s.Len() != 3 {
+		t.Error("Peek يجب ألا تُزيل العنصر")
+	}
+	for _, want := range []int{30, 20, 10} {
+		if v, ok := s.Pop(); !ok || v != want {
+			t.Errorf("Pop = %d,%v، المطلوب %d", v, ok, want)
+		}
+	}
+	if s.Len() != 0 {
+		t.Errorf("Len = %d بعد الإفراغ", s.Len())
+	}
+	s.Push(7)
+	if v, _ := s.Pop(); v != 7 {
+		t.Error("المكدّس لا يعمل بعد إعادة الاستخدام")
+	}
+}
+@@solution
+package solution
+
+type Stack struct {
+	items []int
+}
+
+func (s *Stack) Push(v int) { s.items = append(s.items, v) }
+
+func (s *Stack) Pop() (int, bool) {
+	if len(s.items) == 0 {
+		return 0, false
+	}
+	v := s.items[len(s.items)-1]
+	s.items = s.items[:len(s.items)-1]
+	return v, true
+}
+
+func (s *Stack) Peek() (int, bool) {
+	if len(s.items) == 0 {
+		return 0, false
+	}
+	return s.items[len(s.items)-1], true
+}
+
+func (s *Stack) Len() int { return len(s.items) }

@@ -1,0 +1,159 @@
+@@task maps-invert | 1 | عكس الـ Map
+@@desc
+اكتب دالة `Invert(m map[string]int) map[int]string` ترجع map جديدة المفاتيح فيها هي القيم القديمة والعكس.
+
+افترض أن القيم غير مكررة.
+
+مثال: `{"a": 1, "b": 2}` ← `{1: "a", 2: "b"}`.
+@@hint
+أنشئ map بـ `make(map[int]string)` ثم `for k, v := range m { out[v] = k }`.
+@@starter
+package solution
+
+// Invert swaps keys and values of m.
+func Invert(m map[string]int) map[int]string {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestInvert(t *testing.T) {
+	got := Invert(map[string]int{"a": 1, "b": 2, "c": 3})
+	want := map[int]string{1: "a", 2: "b", 3: "c"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("Invert = %v", got)
+	}
+	got = Invert(map[string]int{})
+	if got == nil || len(got) != 0 {
+		t.Errorf("Invert(empty) يجب أن ترجع map فارغة غير nil، حصلنا على %#v", got)
+	}
+	if got = Invert(nil); got == nil {
+		t.Error("Invert(nil) يجب أن ترجع map غير nil")
+	}
+}
+@@solution
+package solution
+
+func Invert(m map[string]int) map[int]string {
+	out := make(map[int]string, len(m))
+	for k, v := range m {
+		out[v] = k
+	}
+	return out
+}
+
+@@task maps-wordcount | 2 | عدّ الكلمات
+@@desc
+اكتب دالة `WordCount(s string) map[string]int` تعدّ تكرار كل كلمة في النص.
+
+- الكلمات تُفصل بالمسافات (أي عدد منها، وتشمل الأسطر الجديدة).
+- تجاهل حالة الأحرف: `Go` و `go` نفس الكلمة (حوّل إلى حروف صغيرة).
+
+مثال: `"Go go GO is fun"` ← `{"go": 3, "is": 1, "fun": 1}`.
+@@hint
+استخدم `strings.Fields(s)` لتقسيم النص و `strings.ToLower`. وفي الـ map: `counts[w]++` تعمل حتى لو المفتاح غير موجود.
+@@starter
+package solution
+
+// WordCount counts case-insensitive word occurrences in s.
+func WordCount(s string) map[string]int {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestWordCount(t *testing.T) {
+	cases := []struct {
+		in   string
+		want map[string]int
+	}{
+		{"Go go GO is fun", map[string]int{"go": 3, "is": 1, "fun": 1}},
+		{"  a   b\na\tb  c ", map[string]int{"a": 2, "b": 2, "c": 1}},
+		{"", map[string]int{}},
+		{"one", map[string]int{"one": 1}},
+	}
+	for _, c := range cases {
+		got := WordCount(c.in)
+		if got == nil {
+			t.Errorf("WordCount(%q) رجعت nil، المطلوب map", c.in)
+			continue
+		}
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("WordCount(%q) = %v, المطلوب %v", c.in, got, c.want)
+		}
+	}
+}
+@@solution
+package solution
+
+import "strings"
+
+func WordCount(s string) map[string]int {
+	counts := map[string]int{}
+	for _, w := range strings.Fields(strings.ToLower(s)) {
+		counts[w]++
+	}
+	return counts
+}
+
+@@task maps-group | 3 | تجميع الكلمات حسب الطول
+@@desc
+اكتب دالة `GroupByLength(words []string) map[int][]string` تجمّع الكلمات حسب عدد **الحروف** (runes) فيها.
+
+- حافظ على ترتيب ظهور الكلمات داخل كل مجموعة.
+- الكلمات العربية تُحسب بعدد حروفها وليس بايتاتها.
+
+مثال: `["go", "is", "fun", "ok"]` ← `{2: ["go","is","ok"], 3: ["fun"]}`.
+@@hint
+الطول بالحروف: `utf8.RuneCountInString(w)`. وأضف للمجموعة بـ `out[n] = append(out[n], w)` — `append` على slice غير موجودة (nil) تعمل بدون مشاكل.
+@@starter
+package solution
+
+// GroupByLength groups words by their length in characters (runes).
+func GroupByLength(words []string) map[int][]string {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestGroupByLength(t *testing.T) {
+	got := GroupByLength([]string{"go", "is", "fun", "ok", "مرحبا", "اهلا", "هلا"})
+	want := map[int][]string{2: {"go", "is", "ok"}, 3: {"fun", "هلا"}, 4: {"اهلا"}, 5: {"مرحبا"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("GroupByLength = %v\nالمطلوب %v", got, want)
+	}
+	if got := GroupByLength(nil); got == nil || len(got) != 0 {
+		t.Errorf("GroupByLength(nil) = %#v، المطلوب map فارغة", got)
+	}
+}
+@@solution
+package solution
+
+import "unicode/utf8"
+
+func GroupByLength(words []string) map[int][]string {
+	out := map[int][]string{}
+	for _, w := range words {
+		n := utf8.RuneCountInString(w)
+		out[n] = append(out[n], w)
+	}
+	return out
+}

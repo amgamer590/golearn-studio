@@ -1,0 +1,178 @@
+@@task generics-map | 2 | Map عامّة
+@@desc
+اكتب الدالة العامة `Map[T, U any](s []T, f func(T) U) []U` التي تطبّق `f` على كل عنصر وترجع slice جديدة بالنتائج.
+
+```go
+Map([]int{1, 2, 3}, strconv.Itoa)          // ["1" "2" "3"]
+Map([]string{"a", "bb"}, func(s string) int { return len(s) }) // [1 2]
+```
+
+إذا كانت المُدخلة فارغة أو nil ارجع slice فارغة غير nil.
+@@hint
+`out := make([]U, 0, len(s))` ثم `append(out, f(v))`.
+@@starter
+package solution
+
+// Map applies f to every element of s.
+func Map[T, U any](s []T, f func(T) U) []U {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func TestMap(t *testing.T) {
+	if got := Map([]int{1, 2, 3}, strconv.Itoa); !reflect.DeepEqual(got, []string{"1", "2", "3"}) {
+		t.Errorf("Map(int→string) = %#v", got)
+	}
+	if got := Map([]string{"a", "bb", "ccc"}, func(s string) int { return len(s) }); !reflect.DeepEqual(got, []int{1, 2, 3}) {
+		t.Errorf("Map(string→int) = %#v", got)
+	}
+	if got := Map([]string{"go", "x"}, strings.ToUpper); !reflect.DeepEqual(got, []string{"GO", "X"}) {
+		t.Errorf("Map(upper) = %#v", got)
+	}
+	if got := Map([]int{}, func(n int) int { return n }); got == nil || len(got) != 0 {
+		t.Errorf("Map(empty) = %#v، المطلوب slice فارغة غير nil", got)
+	}
+	if got := Map[int, int](nil, func(n int) int { return n }); got == nil || len(got) != 0 {
+		t.Errorf("Map(nil) = %#v", got)
+	}
+}
+@@solution
+package solution
+
+func Map[T, U any](s []T, f func(T) U) []U {
+	out := make([]U, 0, len(s))
+	for _, v := range s {
+		out = append(out, f(v))
+	}
+	return out
+}
+
+@@task generics-filter | 2 | Filter عامّة
+@@desc
+اكتب `Filter[T any](s []T, keep func(T) bool) []T` ترجع العناصر التي ترجع `keep` لها `true` بنفس الترتيب.
+
+يجب أن تعمل مع أي نوع: أعداد، نصوص، و structs.
+إذا لم يبقَ شيء ارجع slice فارغة غير nil.
+@@hint
+نفس فكرة `FilterEven` لكن بنوع عام `T` ودالة شرط تُمرَّر كوسيط.
+@@starter
+package solution
+
+// Filter returns the elements of s for which keep returns true.
+func Filter[T any](s []T, keep func(T) bool) []T {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+)
+
+type point struct{ X, Y int }
+
+func TestFilter(t *testing.T) {
+	if got := Filter([]int{1, 2, 3, 4, 5}, func(n int) bool { return n%2 == 1 }); !reflect.DeepEqual(got, []int{1, 3, 5}) {
+		t.Errorf("Filter(int) = %v", got)
+	}
+	if got := Filter([]string{"go", "rust", "gleam", "c"}, func(s string) bool { return strings.HasPrefix(s, "g") }); !reflect.DeepEqual(got, []string{"go", "gleam"}) {
+		t.Errorf("Filter(string) = %v", got)
+	}
+	pts := []point{{1, 2}, {3, 4}, {0, 9}}
+	if got := Filter(pts, func(p point) bool { return p.X > 0 }); !reflect.DeepEqual(got, []point{{1, 2}, {3, 4}}) {
+		t.Errorf("Filter(point) = %v", got)
+	}
+	if got := Filter([]int{1, 2}, func(int) bool { return false }); got == nil || len(got) != 0 {
+		t.Errorf("لا عناصر: %#v، المطلوب slice فارغة غير nil", got)
+	}
+	if got := Filter[int](nil, func(int) bool { return true }); got == nil || len(got) != 0 {
+		t.Errorf("Filter(nil) = %#v", got)
+	}
+}
+@@solution
+package solution
+
+func Filter[T any](s []T, keep func(T) bool) []T {
+	out := make([]T, 0, len(s))
+	for _, v := range s {
+		if keep(v) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+@@task generics-maxof | 3 | القيمة العظمى مع Constraints
+@@desc
+اكتب `MaxOf[T cmp.Ordered](first T, rest ...T) T` ترجع أكبر قيمة بين المُدخلات. القيد `cmp.Ordered` يسمح بالأعداد والنصوص (كل ما يمكن مقارنته بـ `<`).
+
+```go
+MaxOf(3, 9, 2)          // 9
+MaxOf("go", "rust")     // "rust"
+MaxOf(2.5)              // 2.5
+```
+@@hint
+ابدأ بـ `m := first` ثم `for _, v := range rest { if v > m { m = v } }`. (يمكنك أيضًا استخدام `max(m, v)` المدمجة.)
+@@starter
+package solution
+
+import "cmp"
+
+// MaxOf returns the largest of its arguments.
+func MaxOf[T cmp.Ordered](first T, rest ...T) T {
+	// TODO
+	var zero T
+	return zero
+}
+@@test
+package solution
+
+import "testing"
+
+func TestMaxOf(t *testing.T) {
+	if got := MaxOf(3, 9, 2); got != 9 {
+		t.Errorf("MaxOf(3,9,2) = %v", got)
+	}
+	if got := MaxOf(-5); got != -5 {
+		t.Errorf("MaxOf(-5) = %v", got)
+	}
+	if got := MaxOf("go", "rust", "c"); got != "rust" {
+		t.Errorf("MaxOf(strings) = %v", got)
+	}
+	if got := MaxOf(2.5, 2.4, -1.0); got != 2.5 {
+		t.Errorf("MaxOf(floats) = %v", got)
+	}
+	if got := MaxOf(1, 5, 5, 3); got != 5 {
+		t.Errorf("MaxOf(1,5,5,3) = %v", got)
+	}
+	type small uint8
+	if got := MaxOf(small(3), small(200), small(7)); got != small(200) {
+		t.Errorf("MaxOf(uint8) = %v", got)
+	}
+}
+@@solution
+package solution
+
+import "cmp"
+
+func MaxOf[T cmp.Ordered](first T, rest ...T) T {
+	m := first
+	for _, v := range rest {
+		if v > m {
+			m = v
+		}
+	}
+	return m
+}

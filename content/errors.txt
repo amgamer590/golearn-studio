@@ -1,0 +1,226 @@
+@@task errors-divide | 1 | القسمة الآمنة
+@@desc
+في Go الأخطاء **قيم** تُرجعها الدالة. اكتب `Divide(a, b float64) (float64, error)`:
+
+- إذا كان `b == 0` ارجع `0` وخطأ رسالته بالضبط `division by zero`.
+- وإلا ارجع الناتج و`nil`.
+@@hint
+`errors.New("division by zero")` تنشئ خطأ. وفي الحالة الناجحة ارجع `a / b, nil`.
+@@starter
+package solution
+
+// Divide returns a/b or an error when b is zero.
+func Divide(a, b float64) (float64, error) {
+	// TODO
+	return 0, nil
+}
+@@test
+package solution
+
+import "testing"
+
+func TestDivide(t *testing.T) {
+	got, err := Divide(10, 4)
+	if err != nil || got != 2.5 {
+		t.Errorf("Divide(10,4) = %v, %v", got, err)
+	}
+	got, err = Divide(-9, 3)
+	if err != nil || got != -3 {
+		t.Errorf("Divide(-9,3) = %v, %v", got, err)
+	}
+	got, err = Divide(5, 0)
+	if err == nil {
+		t.Fatal("Divide(5,0) يجب أن ترجع خطأ")
+	}
+	if err.Error() != "division by zero" {
+		t.Errorf("رسالة الخطأ = %q", err.Error())
+	}
+	if got != 0 {
+		t.Errorf("القيمة مع الخطأ يجب أن تكون 0، حصلنا %v", got)
+	}
+}
+@@solution
+package solution
+
+import "errors"
+
+func Divide(a, b float64) (float64, error) {
+	if b == 0 {
+		return 0, errors.New("division by zero")
+	}
+	return a / b, nil
+}
+
+@@task errors-wrap | 2 | تغليف الأخطاء
+@@desc
+المتغير `ErrNegative` معرّف لك (خطأ "sentinel"). اكتب `Sqrt(x float64) (float64, error)`:
+
+- إذا كان `x < 0` ارجع خطأ **يغلّف** `ErrNegative` ويضيف سياقًا بالصيغة `sqrt(-4): negative number` (استخدم `%w`).
+- وإلا ارجع الجذر التربيعي و`nil`.
+
+المستدعي سيتحقق بـ `errors.Is(err, ErrNegative)`.
+@@hint
+`fmt.Errorf("sqrt(%v): %w", x, ErrNegative)` — الرمز `%w` يحافظ على الخطأ الأصلي ليتعرف عليه `errors.Is`.
+@@starter
+package solution
+
+import "errors"
+
+// ErrNegative is returned for negative inputs.
+var ErrNegative = errors.New("negative number")
+
+// Sqrt returns the square root of x, or a wrapped ErrNegative.
+func Sqrt(x float64) (float64, error) {
+	// TODO (math.Sqrt, fmt.Errorf with %w)
+	return 0, nil
+}
+@@test
+package solution
+
+import (
+	"errors"
+	"testing"
+)
+
+func TestSqrt(t *testing.T) {
+	got, err := Sqrt(16)
+	if err != nil || got != 4 {
+		t.Errorf("Sqrt(16) = %v, %v", got, err)
+	}
+	got, err = Sqrt(0)
+	if err != nil || got != 0 {
+		t.Errorf("Sqrt(0) = %v, %v", got, err)
+	}
+}
+
+func TestSqrtNegative(t *testing.T) {
+	_, err := Sqrt(-4)
+	if err == nil {
+		t.Fatal("Sqrt(-4) يجب أن ترجع خطأ")
+	}
+	if !errors.Is(err, ErrNegative) {
+		t.Errorf("الخطأ لا يغلّف ErrNegative (استخدم %%w): %v", err)
+	}
+	if err.Error() != "sqrt(-4): negative number" {
+		t.Errorf("الرسالة = %q", err.Error())
+	}
+	if err == ErrNegative {
+		t.Error("يجب إضافة سياق للخطأ بدل إرجاعه كما هو")
+	}
+}
+@@solution
+package solution
+
+import (
+	"errors"
+	"fmt"
+	"math"
+)
+
+var ErrNegative = errors.New("negative number")
+
+func Sqrt(x float64) (float64, error) {
+	if x < 0 {
+		return 0, fmt.Errorf("sqrt(%v): %w", x, ErrNegative)
+	}
+	return math.Sqrt(x), nil
+}
+
+@@task errors-custom | 3 | نوع خطأ مخصّص
+@@desc
+النوع `ValidationError` معرّف لك. المطلوب:
+
+1. نفّذ `Error() string` بحيث ترجع `الحقل: الرسالة` مثل `age: must be non-negative`.
+2. اكتب `ValidateAge(age int) error`:
+   - `age < 0` ← `*ValidationError{Field: "age", Msg: "must be non-negative"}`
+   - `age > 150` ← `*ValidationError{Field: "age", Msg: "unrealistic"}`
+   - غير ذلك ← `nil`
+
+سيتحقق المستدعي بـ `errors.As(err, &ve)`.
+@@hint
+اجعل `Error()` بـ pointer receiver وارجع `&ValidationError{...}`. ⚠️ لا ترجع `*ValidationError` nil مباشرة كـ `error` — اكتب `return nil` صريحة.
+@@starter
+package solution
+
+// ValidationError describes an invalid field.
+type ValidationError struct {
+	Field string
+	Msg   string
+}
+
+// Error implements the error interface: "field: msg".
+func (e *ValidationError) Error() string {
+	// TODO
+	return ""
+}
+
+// ValidateAge checks that age is between 0 and 150.
+func ValidateAge(age int) error {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"errors"
+	"testing"
+)
+
+func TestValidateAge(t *testing.T) {
+	if err := ValidateAge(30); err != nil {
+		t.Errorf("ValidateAge(30) = %v، المطلوب nil", err)
+	}
+	if err := ValidateAge(0); err != nil {
+		t.Errorf("ValidateAge(0) = %v", err)
+	}
+	if err := ValidateAge(150); err != nil {
+		t.Errorf("ValidateAge(150) = %v", err)
+	}
+}
+
+func TestValidateAgeErrors(t *testing.T) {
+	cases := []struct {
+		age       int
+		field, ms string
+		text      string
+	}{
+		{-1, "age", "must be non-negative", "age: must be non-negative"},
+		{151, "age", "unrealistic", "age: unrealistic"},
+	}
+	for _, c := range cases {
+		err := ValidateAge(c.age)
+		if err == nil {
+			t.Fatalf("ValidateAge(%d) يجب أن ترجع خطأ", c.age)
+		}
+		var ve *ValidationError
+		if !errors.As(err, &ve) {
+			t.Fatalf("الخطأ ليس *ValidationError: %T", err)
+		}
+		if ve.Field != c.field || ve.Msg != c.ms {
+			t.Errorf("الحقول = %q/%q", ve.Field, ve.Msg)
+		}
+		if err.Error() != c.text {
+			t.Errorf("Error() = %q، المطلوب %q", err.Error(), c.text)
+		}
+	}
+}
+@@solution
+package solution
+
+type ValidationError struct {
+	Field string
+	Msg   string
+}
+
+func (e *ValidationError) Error() string { return e.Field + ": " + e.Msg }
+
+func ValidateAge(age int) error {
+	switch {
+	case age < 0:
+		return &ValidationError{Field: "age", Msg: "must be non-negative"}
+	case age > 150:
+		return &ValidationError{Field: "age", Msg: "unrealistic"}
+	}
+	return nil
+}

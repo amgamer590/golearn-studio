@@ -1,0 +1,123 @@
+@@task basics-celsius | 1 | من مئوية إلى فهرنهايت
+@@desc
+اكتب دالة `CelsiusToFahrenheit` تحوّل درجة الحرارة من مئوية إلى فهرنهايت.
+
+المعادلة: `F = C × 9 / 5 + 32`
+
+أمثلة:
+- `0` ← `32`
+- `100` ← `212`
+- `-40` ← `-40`
+@@hint
+الأنواع في Go صارمة: لا تخلط `int` مع `float64`. اكتب الأرقام كـ `9.0` و `5.0` أو اتركها كثوابت بدون نوع.
+@@starter
+package solution
+
+// CelsiusToFahrenheit converts degrees Celsius to Fahrenheit.
+func CelsiusToFahrenheit(c float64) float64 {
+	// TODO: اكتب الحل هنا
+	return 0
+}
+@@test
+package solution
+
+import (
+	"math"
+	"testing"
+)
+
+func TestCelsiusToFahrenheit(t *testing.T) {
+	cases := []struct{ in, want float64 }{{0, 32}, {100, 212}, {-40, -40}, {37, 98.6}, {36.6, 97.88}}
+	for _, c := range cases {
+		if got := CelsiusToFahrenheit(c.in); math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("CelsiusToFahrenheit(%v) = %v, المطلوب %v", c.in, got, c.want)
+		}
+	}
+}
+@@solution
+package solution
+
+func CelsiusToFahrenheit(c float64) float64 {
+	return c*9/5 + 32
+}
+
+@@task basics-swap | 1 | تبديل قيمتين
+@@desc
+اكتب دالة `Swap` تأخذ نصّين وترجع النصّين بترتيب معكوس.
+
+مثال: `Swap("a", "b")` ترجع `"b", "a"`.
+
+> Go تسمح للدالة بإرجاع أكثر من قيمة، وتسمح بالتبديل في سطر واحد: `a, b = b, a`.
+@@hint
+الدالة تُعرّف هكذا: `func Swap(a, b string) (string, string)` ثم `return b, a`.
+@@starter
+package solution
+
+// Swap returns its two arguments in reverse order.
+func Swap(a, b string) (string, string) {
+	// TODO
+	return "", ""
+}
+@@test
+package solution
+
+import "testing"
+
+func TestSwap(t *testing.T) {
+	cases := [][2]string{{"a", "b"}, {"", "x"}, {"مرحبا", "world"}, {"same", "same"}}
+	for _, c := range cases {
+		x, y := Swap(c[0], c[1])
+		if x != c[1] || y != c[0] {
+			t.Errorf("Swap(%q,%q) = (%q,%q)", c[0], c[1], x, y)
+		}
+	}
+}
+@@solution
+package solution
+
+func Swap(a, b string) (string, string) {
+	return b, a
+}
+
+@@task basics-average | 2 | المتوسط الحسابي
+@@desc
+اكتب دالة `Average` تأخذ ثلاثة أعداد صحيحة `int` وترجع متوسطها كعدد عشري `float64`.
+
+مثال: `Average(1, 2, 4)` ترجع `2.3333…` وليس `2`.
+
+> الفكرة: القسمة على `int` تقطع الكسور. حوّل الأعداد إلى `float64` **قبل** القسمة.
+@@hint
+`float64(a + b + c) / 3` — لاحظ أن التحويل يتم قبل القسمة.
+@@starter
+package solution
+
+// Average returns the arithmetic mean of three integers.
+func Average(a, b, c int) float64 {
+	// TODO
+	return 0
+}
+@@test
+package solution
+
+import (
+	"math"
+	"testing"
+)
+
+func TestAverage(t *testing.T) {
+	cases := []struct {
+		a, b, c int
+		want    float64
+	}{{1, 2, 4, 7.0 / 3}, {3, 3, 3, 3}, {0, 0, 1, 1.0 / 3}, {-1, -2, -3, -2}, {1, 2, 2, 5.0 / 3}}
+	for _, c := range cases {
+		if got := Average(c.a, c.b, c.c); math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("Average(%d,%d,%d) = %v, المطلوب %v", c.a, c.b, c.c, got, c.want)
+		}
+	}
+}
+@@solution
+package solution
+
+func Average(a, b, c int) float64 {
+	return float64(a+b+c) / 3
+}

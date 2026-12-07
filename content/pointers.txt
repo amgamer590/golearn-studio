@@ -1,0 +1,218 @@
+@@task pointers-swap | 1 | تبديل عبر المؤشرات
+@@desc
+اكتب دالة `SwapInts(a, b *int)` تبدّل قيمتي المتغيرين اللذين يشيران إليهما المؤشران.
+
+```go
+x, y := 1, 2
+SwapInts(&x, &y)
+// x == 2, y == 1
+```
+@@hint
+`*a` هو القيمة التي يشير إليها المؤشر `a`. التبديل: `*a, *b = *b, *a`.
+@@starter
+package solution
+
+// SwapInts swaps the values pointed to by a and b.
+func SwapInts(a, b *int) {
+	// TODO
+}
+@@test
+package solution
+
+import "testing"
+
+func TestSwapInts(t *testing.T) {
+	x, y := 1, 2
+	SwapInts(&x, &y)
+	if x != 2 || y != 1 {
+		t.Errorf("بعد التبديل x=%d y=%d", x, y)
+	}
+	z := 5
+	SwapInts(&z, &z)
+	if z != 5 {
+		t.Errorf("تبديل المتغير مع نفسه: %d", z)
+	}
+}
+@@solution
+package solution
+
+func SwapInts(a, b *int) {
+	*a, *b = *b, *a
+}
+
+@@task pointers-newint | 2 | مؤشرات آمنة من nil
+@@desc
+اكتب دالتين:
+
+1. `NewInt(v int) *int` — ترجع مؤشرًا إلى متغير جديد قيمته `v`.
+2. `Double(p *int)` — تضاعف القيمة التي يشير إليها `p`. إذا كان `p == nil` لا تفعل شيئًا (بدون panic!).
+
+> محاولة قراءة `*p` عندما `p` تساوي `nil` تسبب panic — افحص دائمًا.
+@@hint
+في Go من الآمن إرجاع عنوان متغير محلي: `return &v` (المُترجم ينقله إلى الـ heap تلقائيًا).
+@@starter
+package solution
+
+// NewInt returns a pointer to a new int holding v.
+func NewInt(v int) *int {
+	// TODO
+	return nil
+}
+
+// Double doubles *p; it does nothing when p is nil.
+func Double(p *int) {
+	// TODO
+}
+@@test
+package solution
+
+import "testing"
+
+func TestNewInt(t *testing.T) {
+	p := NewInt(7)
+	if p == nil || *p != 7 {
+		t.Fatalf("NewInt(7) = %v", p)
+	}
+	q := NewInt(7)
+	if p == q {
+		t.Error("كل استدعاء يجب أن يرجع مؤشرًا جديدًا")
+	}
+	*p = 9
+	if *q != 7 {
+		t.Error("المؤشران يشيران لنفس المتغير")
+	}
+}
+
+func TestDouble(t *testing.T) {
+	p := NewInt(21)
+	Double(p)
+	if p == nil || *p != 42 {
+		t.Fatalf("Double(21) → %v", p)
+	}
+	Double(nil)
+	x := -3
+	Double(&x)
+	if x != -6 {
+		t.Errorf("x = %d", x)
+	}
+}
+@@solution
+package solution
+
+func NewInt(v int) *int { return &v }
+
+func Double(p *int) {
+	if p == nil {
+		return
+	}
+	*p *= 2
+}
+
+@@task pointers-linkedlist | 3 | عكس القائمة المترابطة
+@@desc
+القائمة المترابطة `Node` والدالتان `FromSlice` و `ToSlice` مكتوبتان لك. اكتب:
+
+`ReverseList(head *Node) *Node` — تعكس القائمة **في مكانها** (بإعادة توصيل المؤشرات `Next`، بدون إنشاء عقد جديدة) وترجع رأس القائمة الجديد.
+
+مثال: `1 → 2 → 3` تصبح `3 → 2 → 1`. و `nil` ترجع `nil`.
+@@hint
+احتفظ بثلاثة مؤشرات: `prev` و `cur` و `next`. في كل خطوة: `next = cur.Next` ثم `cur.Next = prev` ثم تقدّم `prev = cur; cur = next`.
+@@starter
+package solution
+
+// Node is a singly linked list node.
+type Node struct {
+	Val  int
+	Next *Node
+}
+
+// FromSlice builds a list from nums (provided).
+func FromSlice(nums []int) *Node {
+	var head *Node
+	for i := len(nums) - 1; i >= 0; i-- {
+		head = &Node{Val: nums[i], Next: head}
+	}
+	return head
+}
+
+// ToSlice converts the list to a slice (provided).
+func ToSlice(head *Node) []int {
+	out := []int{}
+	for n := head; n != nil; n = n.Next {
+		out = append(out, n.Val)
+	}
+	return out
+}
+
+// ReverseList reverses the list in place and returns the new head.
+func ReverseList(head *Node) *Node {
+	// TODO
+	return head
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestReverseList(t *testing.T) {
+	cases := [][]int{{1, 2, 3}, {1}, {}, {5, 4, 3, 2, 1, 0}, {1, 2}}
+	for _, c := range cases {
+		head := FromSlice(c)
+		got := ToSlice(ReverseList(head))
+		want := make([]int, len(c))
+		for i, v := range c {
+			want[len(c)-1-i] = v
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("ReverseList(%v) = %v، المطلوب %v", c, got, want)
+		}
+	}
+	if ReverseList(nil) != nil {
+		t.Error("ReverseList(nil) يجب أن ترجع nil")
+	}
+}
+
+func TestReverseInPlace(t *testing.T) {
+	a := FromSlice([]int{1, 2, 3})
+	nodes := []*Node{a, a.Next, a.Next.Next}
+	head := ReverseList(a)
+	if head != nodes[2] || head.Next != nodes[1] || head.Next.Next != nodes[0] || nodes[0].Next != nil {
+		t.Error("يجب إعادة توصيل نفس العقد (in place) وليس إنشاء عقد جديدة")
+	}
+}
+@@solution
+package solution
+
+type Node struct {
+	Val  int
+	Next *Node
+}
+
+func FromSlice(nums []int) *Node {
+	var head *Node
+	for i := len(nums) - 1; i >= 0; i-- {
+		head = &Node{Val: nums[i], Next: head}
+	}
+	return head
+}
+
+func ToSlice(head *Node) []int {
+	out := []int{}
+	for n := head; n != nil; n = n.Next {
+		out = append(out, n.Val)
+	}
+	return out
+}
+
+func ReverseList(head *Node) *Node {
+	var prev *Node
+	for cur := head; cur != nil; {
+		next := cur.Next
+		cur.Next = prev
+		prev, cur = cur, next
+	}
+	return prev
+}

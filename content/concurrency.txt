@@ -1,0 +1,277 @@
+@@task concurrency-sum | 2 | مجموع متوازي
+@@desc
+اكتب دالة `ParallelSum(nums []int, parts int) int` تقسّم الـ slice إلى `parts` أجزاء تقريبًا متساوية، وتحسب مجموع كل جزء في **goroutine** مستقلة، ثم تجمع النتائج.
+
+- إذا كان `parts <= 0` اعتبره 1.
+- إذا كان `parts` أكبر من عدد العناصر فاستخدم عددًا أقل من الأجزاء (لا goroutines فارغة ضرورية).
+- الـ slice الفارغة ترجع `0`.
+
+استخدم `sync.WaitGroup` أو قناة (channel) لانتظار الأجزاء.
+@@hint
+لكل جزء: `wg.Add(1)` ثم `go func(lo, hi int) { defer wg.Done(); ... }(lo, hi)`. اكتب نتيجة كل جزء في خانته من slice `sums` (بدون سباق بيانات) ثم اجمعها بعد `wg.Wait()`.
+@@starter
+package solution
+
+// ParallelSum sums nums using `parts` goroutines.
+func ParallelSum(nums []int, parts int) int {
+	// TODO
+	return 0
+}
+@@test
+package solution
+
+import "testing"
+
+func TestParallelSum(t *testing.T) {
+	big := make([]int, 1000)
+	want := 0
+	for i := range big {
+		big[i] = i + 1
+		want += i + 1
+	}
+	cases := []struct {
+		nums  []int
+		parts int
+		want  int
+	}{
+		{big, 1, want}, {big, 4, want}, {big, 7, want}, {big, 1000, want}, {big, 5000, want},
+		{big, 0, want}, {big, -3, want}, {[]int{}, 3, 0}, {nil, 2, 0}, {[]int{5}, 4, 5}, {[]int{-1, 1, -2, 2, 10}, 2, 10},
+	}
+	for _, c := range cases {
+		if got := ParallelSum(c.nums, c.parts); got != c.want {
+			t.Errorf("ParallelSum(len=%d, parts=%d) = %d, المطلوب %d", len(c.nums), c.parts, got, c.want)
+		}
+	}
+}
+@@solution
+package solution
+
+import "sync"
+
+func ParallelSum(nums []int, parts int) int {
+	if len(nums) == 0 {
+		return 0
+	}
+	if parts <= 0 {
+		parts = 1
+	}
+	if parts > len(nums) {
+		parts = len(nums)
+	}
+	sums := make([]int, parts)
+	var wg sync.WaitGroup
+	size := (len(nums) + parts - 1) / parts
+	for p := 0; p < parts; p++ {
+		lo, hi := p*size, (p+1)*size
+		if lo >= len(nums) {
+			break
+		}
+		if hi > len(nums) {
+			hi = len(nums)
+		}
+		wg.Add(1)
+		go func(p, lo, hi int) {
+			defer wg.Done()
+			for _, v := range nums[lo:hi] {
+				sums[p] += v
+			}
+		}(p, lo, hi)
+	}
+	wg.Wait()
+	total := 0
+	for _, s := range sums {
+		total += s
+	}
+	return total
+}
+
+@@task concurrency-squares | 2 | قناة المربعات
+@@desc
+اكتب دالة `Squares(nums []int) <-chan int` ترجع **قناة للقراءة فقط**. تُرسل goroutine داخلية مربع كل عدد بالترتيب ثم **تُغلق القناة**.
+
+```go
+for sq := range Squares([]int{1, 2, 3}) {
+    fmt.Println(sq) // 1, 4, 9
+}
+```
+
+لا تحجب الدالة نفسها: يجب أن ترجع القناة فورًا.
+@@hint
+أنشئ `out := make(chan int)` ثم `go func() { defer close(out); for ... { out <- n*n } }()` ثم `return out`.
+@@starter
+package solution
+
+// Squares returns a channel that yields the square of each number, then closes.
+func Squares(nums []int) <-chan int {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"testing"
+	"time"
+)
+
+func collect(t *testing.T, ch <-chan int) []int {
+	t.Helper()
+	if ch == nil {
+		t.Fatal("القناة nil")
+	}
+	var got []int
+	timeout := time.After(2 * time.Second)
+	for {
+		select {
+		case v, ok := <-ch:
+			if !ok {
+				return got
+			}
+			got = append(got, v)
+		case <-timeout:
+			t.Fatal("انتهى الوقت: هل أغلقت القناة بـ close؟")
+		}
+	}
+}
+
+func TestSquares(t *testing.T) {
+	got := collect(t, Squares([]int{1, 2, 3, -4}))
+	if !reflect.DeepEqual(got, []int{1, 4, 9, 16}) {
+		t.Errorf("Squares = %v", got)
+	}
+}
+
+func TestSquaresEmpty(t *testing.T) {
+	if got := collect(t, Squares(nil)); len(got) != 0 {
+		t.Errorf("Squares(nil) = %v", got)
+	}
+}
+
+func TestSquaresReturnsImmediately(t *testing.T) {
+	done := make(chan struct{})
+	go func() {
+		_ = Squares([]int{1, 2, 3, 4, 5})
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("Squares حجبت المستدعي: أرسل القيم من goroutine")
+	}
+}
+@@solution
+package solution
+
+func Squares(nums []int) <-chan int {
+	out := make(chan int)
+	go func() {
+		defer close(out)
+		for _, n := range nums {
+			out <- n * n
+		}
+	}()
+	return out
+}
+
+@@task concurrency-workerpool | 3 | مجموعة عمّال (Worker Pool)
+@@desc
+اكتب `WorkerPool(jobs []int, workers int, f func(int) int) []int`:
+
+- شغّل **`workers` goroutines** بالضبط (على الأكثر) تعالج المهام بالدالة `f`.
+- النتائج في slice بنفس **ترتيب** `jobs` (النتيجة `i` لـ `jobs[i]`).
+- لا يجوز أن يعمل أكثر من `workers` استدعاءات لـ `f` في نفس اللحظة.
+- إذا كان `workers <= 0` اعتبره 1.
+@@hint
+أرسل **فهارس** المهام عبر قناة `idx := make(chan int)`؛ كل عامل يقرأ الفهرس ويكتب `results[i] = f(jobs[i])`، ثم أغلق القناة وانتظر `wg.Wait()`.
+@@starter
+package solution
+
+// WorkerPool applies f to every job using at most `workers` goroutines.
+// results[i] must correspond to jobs[i].
+func WorkerPool(jobs []int, workers int, f func(int) int) []int {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestWorkerPoolResults(t *testing.T) {
+	jobs := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+	got := WorkerPool(jobs, 3, func(n int) int { return n * 2 })
+	want := []int{2, 4, 6, 8, 10, 12, 14, 16, 18, 20}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("WorkerPool = %v، المطلوب %v", got, want)
+	}
+	if got := WorkerPool(nil, 3, func(n int) int { return n }); len(got) != 0 {
+		t.Errorf("بدون مهام: %v", got)
+	}
+	if got := WorkerPool([]int{4}, 0, func(n int) int { return n + 1 }); !reflect.DeepEqual(got, []int{5}) {
+		t.Errorf("workers=0: %v", got)
+	}
+}
+
+func TestWorkerPoolConcurrencyLimit(t *testing.T) {
+	var active, peak int32
+	jobs := make([]int, 24)
+	for i := range jobs {
+		jobs[i] = i
+	}
+	got := WorkerPool(jobs, 3, func(n int) int {
+		cur := atomic.AddInt32(&active, 1)
+		for {
+			p := atomic.LoadInt32(&peak)
+			if cur <= p || atomic.CompareAndSwapInt32(&peak, p, cur) {
+				break
+			}
+		}
+		time.Sleep(10 * time.Millisecond)
+		atomic.AddInt32(&active, -1)
+		return n * n
+	})
+	for i, v := range got {
+		if v != i*i {
+			t.Fatalf("النتيجة %d = %d", i, v)
+		}
+	}
+	if p := atomic.LoadInt32(&peak); p > 3 {
+		t.Errorf("عمل %d استدعاءات معًا، الحد 3", p)
+	} else if p < 2 {
+		t.Errorf("لم يحدث أي تزامن فعلي (الذروة %d): شغّل العمّال بالتوازي", p)
+	}
+}
+@@solution
+package solution
+
+import "sync"
+
+func WorkerPool(jobs []int, workers int, f func(int) int) []int {
+	if workers <= 0 {
+		workers = 1
+	}
+	results := make([]int, len(jobs))
+	idx := make(chan int)
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range idx {
+				results[i] = f(jobs[i])
+			}
+		}()
+	}
+	for i := range jobs {
+		idx <- i
+	}
+	close(idx)
+	wg.Wait()
+	return results
+}

@@ -1,0 +1,165 @@
+@@task functions-minmax | 1 | أصغر وأكبر قيمة
+@@desc
+اكتب دالة variadic باسم `MinMax(nums ...int) (min, max int, ok bool)`.
+
+- ترجع أصغر وأكبر رقم في القائمة.
+- إذا لم يُمرَّر أي رقم ارجع `ok = false`.
+
+مثال: `MinMax(3, 9, -2)` ترجع `-2, 9, true`.
+@@hint
+`nums` داخل الدالة هي slice عادية. ابدأ بالعنصر الأول كأصغر وأكبر ثم قارن الباقي. القيم المُسمّاة `min, max, ok` تُعرّف تلقائيًا.
+@@starter
+package solution
+
+// MinMax returns the smallest and largest of nums.
+func MinMax(nums ...int) (min, max int, ok bool) {
+	// TODO
+	return
+}
+@@test
+package solution
+
+import "testing"
+
+func TestMinMax(t *testing.T) {
+	min, max, ok := MinMax(3, 9, -2, 7)
+	if !ok || min != -2 || max != 9 {
+		t.Errorf("MinMax(3,9,-2,7) = %d,%d,%v", min, max, ok)
+	}
+	min, max, ok = MinMax(5)
+	if !ok || min != 5 || max != 5 {
+		t.Errorf("MinMax(5) = %d,%d,%v", min, max, ok)
+	}
+	if _, _, ok = MinMax(); ok {
+		t.Error("MinMax() يجب أن ترجع ok=false")
+	}
+	s := []int{4, 4, 4}
+	if min, max, _ = MinMax(s...); min != 4 || max != 4 {
+		t.Error("MinMax(s...) فشلت")
+	}
+}
+@@solution
+package solution
+
+func MinMax(nums ...int) (min, max int, ok bool) {
+	if len(nums) == 0 {
+		return 0, 0, false
+	}
+	min, max = nums[0], nums[0]
+	for _, n := range nums[1:] {
+		if n < min {
+			min = n
+		}
+		if n > max {
+			max = n
+		}
+	}
+	return min, max, true
+}
+
+@@task functions-fib | 2 | متتالية فيبوناتشي
+@@desc
+اكتب دالة `Fibonacci(n int) int` ترجع الحد رقم `n` في المتتالية:
+
+`0, 1, 1, 2, 3, 5, 8, 13, …` أي `Fibonacci(0) = 0` و `Fibonacci(1) = 1`.
+
+- إذا كان `n < 0` ارجع `-1`.
+- يجب أن تعمل بسرعة حتى `n = 80` (الحل بالتكرار العادي أفضل من الـ recursion البسيطة).
+@@hint
+احتفظ بمتغيرين `a, b := 0, 1` وكرّر `a, b = b, a+b` عدد `n` مرة، ثم ارجع `a`.
+@@starter
+package solution
+
+// Fibonacci returns the n-th Fibonacci number (0-indexed), or -1 for n < 0.
+func Fibonacci(n int) int {
+	// TODO
+	return 0
+}
+@@test
+package solution
+
+import "testing"
+
+func TestFibonacci(t *testing.T) {
+	cases := map[int]int{-5: -1, 0: 0, 1: 1, 2: 1, 3: 2, 10: 55, 20: 6765, 50: 12586269025, 80: 23416728348467685}
+	for in, want := range cases {
+		if got := Fibonacci(in); got != want {
+			t.Errorf("Fibonacci(%d) = %d, المطلوب %d", in, got, want)
+		}
+	}
+}
+@@solution
+package solution
+
+func Fibonacci(n int) int {
+	if n < 0 {
+		return -1
+	}
+	a, b := 0, 1
+	for i := 0; i < n; i++ {
+		a, b = b, a+b
+	}
+	return a
+}
+
+@@task functions-counter | 3 | عدّاد بالـ Closure
+@@desc
+اكتب دالة `MakeCounter(start, step int) func() int` ترجع **دالة**؛ كل مرة تُستدعى الدالة المرجعة تعطي القيمة الحالية ثم تزيدها بمقدار `step`.
+
+```go
+c := MakeCounter(10, 5)
+c() // 10
+c() // 15
+c() // 20
+```
+
+كل عدّاد مستقل عن غيره.
+@@hint
+عرّف متغير `current := start` داخل `MakeCounter` ثم ارجع `func() int { ... }` تستخدمه وتعدّله — هذا هو الـ closure.
+@@starter
+package solution
+
+// MakeCounter returns a function that yields start, start+step, start+2*step, ...
+func MakeCounter(start, step int) func() int {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import "testing"
+
+func TestMakeCounter(t *testing.T) {
+	c := MakeCounter(10, 5)
+	for _, want := range []int{10, 15, 20, 25} {
+		if got := c(); got != want {
+			t.Fatalf("got %d, المطلوب %d", got, want)
+		}
+	}
+}
+
+func TestCountersAreIndependent(t *testing.T) {
+	a, b := MakeCounter(0, 1), MakeCounter(100, -10)
+	a()
+	a()
+	if got := b(); got != 100 {
+		t.Errorf("b() = %d، المطلوب 100", got)
+	}
+	if got := b(); got != 90 {
+		t.Errorf("b() = %d، المطلوب 90", got)
+	}
+	if got := a(); got != 2 {
+		t.Errorf("a() = %d، المطلوب 2", got)
+	}
+}
+@@solution
+package solution
+
+func MakeCounter(start, step int) func() int {
+	cur := start
+	return func() int {
+		v := cur
+		cur += step
+		return v
+	}
+}

@@ -1,0 +1,220 @@
+@@task interfaces-shapes | 1 | الأشكال والمساحات
+@@desc
+الواجهة `Shape` والنوعان `Circle` و `Square` معرّفة لك. المطلوب:
+
+1. نفّذ `Area()` للدائرة (`π × r²`) والمربع (`side²`).
+2. اكتب `TotalArea(shapes []Shape) float64` ترجع مجموع مساحات كل الأشكال.
+
+لاحظ: في Go لا تكتب `implements` — النوع يحقق الواجهة تلقائيًا بمجرد أن يملك الدوال المطلوبة.
+@@hint
+استخدم `math.Pi`. وفي `TotalArea` كرّر على الـ slice واستدعِ `s.Area()` لكل عنصر.
+@@starter
+package solution
+
+import "math"
+
+// Shape is anything that has an area.
+type Shape interface {
+	Area() float64
+}
+
+type Circle struct{ R float64 }
+type Square struct{ Side float64 }
+
+func (c Circle) Area() float64 {
+	// TODO (math.Pi)
+	_ = math.Pi
+	return 0
+}
+
+func (s Square) Area() float64 {
+	// TODO
+	return 0
+}
+
+// TotalArea sums the area of all shapes.
+func TotalArea(shapes []Shape) float64 {
+	// TODO
+	return 0
+}
+@@test
+package solution
+
+import (
+	"math"
+	"testing"
+)
+
+func TestAreas(t *testing.T) {
+	if got := (Circle{R: 1}).Area(); math.Abs(got-math.Pi) > 1e-9 {
+		t.Errorf("Circle{1}.Area() = %v", got)
+	}
+	if got := (Circle{R: 2}).Area(); math.Abs(got-4*math.Pi) > 1e-9 {
+		t.Errorf("Circle{2}.Area() = %v", got)
+	}
+	if got := (Square{Side: 3}).Area(); got != 9 {
+		t.Errorf("Square{3}.Area() = %v", got)
+	}
+}
+
+func TestTotalArea(t *testing.T) {
+	shapes := []Shape{Circle{R: 1}, Square{Side: 2}, Square{Side: 1}}
+	want := math.Pi + 4 + 1
+	if got := TotalArea(shapes); math.Abs(got-want) > 1e-9 {
+		t.Errorf("TotalArea = %v, المطلوب %v", got, want)
+	}
+	if got := TotalArea(nil); got != 0 {
+		t.Errorf("TotalArea(nil) = %v", got)
+	}
+}
+@@solution
+package solution
+
+import "math"
+
+type Shape interface {
+	Area() float64
+}
+
+type Circle struct{ R float64 }
+type Square struct{ Side float64 }
+
+func (c Circle) Area() float64 { return math.Pi * c.R * c.R }
+func (s Square) Area() float64 { return s.Side * s.Side }
+
+func TotalArea(shapes []Shape) float64 {
+	total := 0.0
+	for _, s := range shapes {
+		total += s.Area()
+	}
+	return total
+}
+
+@@task interfaces-stringer | 2 | الواجهة Stringer
+@@desc
+الحزمة `fmt` تعرف واجهة `fmt.Stringer`:
+
+```go
+type Stringer interface { String() string }
+```
+
+أي نوع يملك `String()` يُطبع بالشكل الذي تحدده. نفّذ `String()` للنوع `Person` بحيث يُطبع بالصيغة `الاسم (العمر)`.
+
+مثال: `Person{"Ali", 30}` تُطبع `Ali (30)`.
+@@hint
+`func (p Person) String() string { return fmt.Sprintf("%s (%d)", p.Name, p.Age) }`
+@@starter
+package solution
+
+type Person struct {
+	Name string
+	Age  int
+}
+
+// String implements fmt.Stringer, e.g. "Ali (30)".
+func (p Person) String() string {
+	// TODO
+	return ""
+}
+@@test
+package solution
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestPersonString(t *testing.T) {
+	p := Person{Name: "Ali", Age: 30}
+	if got := p.String(); got != "Ali (30)" {
+		t.Errorf("String() = %q", got)
+	}
+	if got := fmt.Sprint(p); got != "Ali (30)" {
+		t.Errorf("fmt.Sprint = %q", got)
+	}
+	if got := fmt.Sprintf("%v|%s", Person{"سارة", 7}, Person{"X", 0}); got != "سارة (7)|X (0)" {
+		t.Errorf("Sprintf = %q", got)
+	}
+	var s fmt.Stringer = p
+	_ = s
+}
+@@solution
+package solution
+
+import "fmt"
+
+type Person struct {
+	Name string
+	Age  int
+}
+
+func (p Person) String() string { return fmt.Sprintf("%s (%d)", p.Name, p.Age) }
+
+@@task interfaces-typeswitch | 3 | الـ Type Switch
+@@desc
+اكتب دالة `Describe(v interface{}) string` تصف القيمة حسب نوعها:
+
+| النوع | الناتج |
+|---|---|
+| `int` | `"int:42"` |
+| `string` | `"string:hi"` |
+| `bool` | `"bool:true"` |
+| `[]int` | `"slice of 3 ints"` |
+| `nil` | `"nil"` |
+| أي شيء آخر | `"unknown"` |
+@@hint
+```go
+switch x := v.(type) {
+case int: ...
+case nil: ...
+}
+```
+داخل كل `case` يصبح `x` من النوع المحدد.
+@@starter
+package solution
+
+// Describe returns a description of v based on its dynamic type.
+func Describe(v interface{}) string {
+	// TODO
+	return ""
+}
+@@test
+package solution
+
+import "testing"
+
+func TestDescribe(t *testing.T) {
+	cases := []struct {
+		in   interface{}
+		want string
+	}{
+		{42, "int:42"}, {-7, "int:-7"}, {"hi", "string:hi"}, {"", "string:"}, {true, "bool:true"}, {false, "bool:false"},
+		{[]int{1, 2, 3}, "slice of 3 ints"}, {[]int{}, "slice of 0 ints"}, {nil, "nil"}, {3.14, "unknown"}, {[]string{"a"}, "unknown"},
+	}
+	for _, c := range cases {
+		if got := Describe(c.in); got != c.want {
+			t.Errorf("Describe(%#v) = %q, المطلوب %q", c.in, got, c.want)
+		}
+	}
+}
+@@solution
+package solution
+
+import "fmt"
+
+func Describe(v interface{}) string {
+	switch x := v.(type) {
+	case nil:
+		return "nil"
+	case int:
+		return fmt.Sprintf("int:%d", x)
+	case string:
+		return "string:" + x
+	case bool:
+		return fmt.Sprintf("bool:%t", x)
+	case []int:
+		return fmt.Sprintf("slice of %d ints", len(x))
+	default:
+		return "unknown"
+	}
+}

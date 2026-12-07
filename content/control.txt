@@ -1,0 +1,173 @@
+@@task control-fizzbuzz | 1 | FizzBuzz
+@@desc
+اكتب دالة `FizzBuzz(n int) []string` ترجع شريحة (slice) من `n` عنصرًا، حيث العنصر رقم `i` (يبدأ من 1):
+
+- `"FizzBuzz"` إذا قابل للقسمة على 3 و 5
+- `"Fizz"` إذا قابل للقسمة على 3 فقط
+- `"Buzz"` إذا قابل للقسمة على 5 فقط
+- وإلا الرقم نفسه كنص (مثل `"7"`)
+
+إذا كان `n <= 0` ارجع slice فارغة.
+@@hint
+استخدم `for i := 1; i <= n; i++` و `i%3 == 0`. للتحويل إلى نص: `strconv.Itoa(i)`. افحص حالة 15 أولًا.
+@@starter
+package solution
+
+// FizzBuzz returns the classic FizzBuzz sequence from 1 to n.
+func FizzBuzz(n int) []string {
+	// TODO
+	return nil
+}
+@@test
+package solution
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestFizzBuzz(t *testing.T) {
+	want := []string{"1", "2", "Fizz", "4", "Buzz", "Fizz", "7", "8", "Fizz", "Buzz", "11", "Fizz", "13", "14", "FizzBuzz"}
+	if got := FizzBuzz(15); !reflect.DeepEqual(got, want) {
+		t.Fatalf("FizzBuzz(15) = %v", got)
+	}
+}
+
+func TestFizzBuzzEdge(t *testing.T) {
+	if got := FizzBuzz(0); len(got) != 0 {
+		t.Errorf("FizzBuzz(0) = %v، المطلوب slice فارغة", got)
+	}
+	if got := FizzBuzz(-3); len(got) != 0 {
+		t.Errorf("FizzBuzz(-3) = %v", got)
+	}
+	if got := FizzBuzz(30); got[29] != "FizzBuzz" || got[24] != "Buzz" {
+		t.Errorf("FizzBuzz(30) غير صحيح: %v", got[24:])
+	}
+}
+@@solution
+package solution
+
+import "strconv"
+
+func FizzBuzz(n int) []string {
+	out := []string{}
+	for i := 1; i <= n; i++ {
+		switch {
+		case i%15 == 0:
+			out = append(out, "FizzBuzz")
+		case i%3 == 0:
+			out = append(out, "Fizz")
+		case i%5 == 0:
+			out = append(out, "Buzz")
+		default:
+			out = append(out, strconv.Itoa(i))
+		}
+	}
+	return out
+}
+
+@@task control-grade | 1 | تقدير الدرجة
+@@desc
+اكتب دالة `Grade(score int) string` ترجع التقدير:
+
+| الدرجة | التقدير |
+|---|---|
+| 90 – 100 | `"A"` |
+| 80 – 89 | `"B"` |
+| 70 – 79 | `"C"` |
+| 60 – 69 | `"D"` |
+| أقل من 60 | `"F"` |
+
+وإذا كانت الدرجة أقل من 0 أو أكبر من 100 ارجع `"invalid"`.
+@@hint
+استخدم `switch { case score > 100 || score < 0: ... case score >= 90: ... }` — الـ switch في Go بدون تعبير يتصرف كسلسلة if/else.
+@@starter
+package solution
+
+// Grade maps a numeric score to a letter grade.
+func Grade(score int) string {
+	// TODO
+	return ""
+}
+@@test
+package solution
+
+import "testing"
+
+func TestGrade(t *testing.T) {
+	cases := map[int]string{100: "A", 95: "A", 90: "A", 89: "B", 80: "B", 79: "C", 70: "C", 69: "D", 60: "D", 59: "F", 0: "F", -1: "invalid", 101: "invalid"}
+	for in, want := range cases {
+		if got := Grade(in); got != want {
+			t.Errorf("Grade(%d) = %q, المطلوب %q", in, got, want)
+		}
+	}
+}
+@@solution
+package solution
+
+func Grade(score int) string {
+	switch {
+	case score < 0 || score > 100:
+		return "invalid"
+	case score >= 90:
+		return "A"
+	case score >= 80:
+		return "B"
+	case score >= 70:
+		return "C"
+	case score >= 60:
+		return "D"
+	default:
+		return "F"
+	}
+}
+
+@@task control-prime | 2 | هل العدد أولي؟
+@@desc
+اكتب دالة `IsPrime(n int) bool` ترجع `true` إذا كان `n` عددًا أوليًا.
+
+- الأعداد الأقل من 2 ليست أولية.
+- يجب أن تكون سريعة بما يكفي لعدد مثل `1_000_000_007`، أي لا تفحص أكثر من الجذر التربيعي.
+@@hint
+جرّب القواسم `i` من 2 طالما `i*i <= n`. إذا قسم أي منها `n` فهو غير أولي.
+@@starter
+package solution
+
+// IsPrime reports whether n is a prime number.
+func IsPrime(n int) bool {
+	// TODO
+	return false
+}
+@@test
+package solution
+
+import "testing"
+
+func TestIsPrime(t *testing.T) {
+	primes := []int{2, 3, 5, 7, 11, 13, 97, 7919, 1_000_000_007}
+	for _, p := range primes {
+		if !IsPrime(p) {
+			t.Errorf("IsPrime(%d) يجب أن تكون true", p)
+		}
+	}
+	not := []int{-7, -1, 0, 1, 4, 6, 9, 15, 100, 7917, 561}
+	for _, n := range not {
+		if IsPrime(n) {
+			t.Errorf("IsPrime(%d) يجب أن تكون false", n)
+		}
+	}
+}
+@@solution
+package solution
+
+func IsPrime(n int) bool {
+	if n < 2 {
+		return false
+	}
+	for i := 2; i*i <= n; i++ {
+		if n%i == 0 {
+			return false
+		}
+	}
+	return true
+}
