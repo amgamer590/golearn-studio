@@ -11,7 +11,7 @@ Map([]string{"a", "bb"}, func(s string) int { return len(s) }) // [1 2]
 @@hint
 `out := make([]U, 0, len(s))` ثم `append(out, f(v))`.
 @@starter
-package solution
+package main
 
 // Map applies f to every element of s.
 func Map[T, U any](s []T, f func(T) U) []U {
@@ -19,7 +19,7 @@ func Map[T, U any](s []T, f func(T) U) []U {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -46,7 +46,7 @@ func TestMap(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Map[T, U any](s []T, f func(T) U) []U {
 	out := make([]U, 0, len(s))
@@ -65,7 +65,7 @@ func Map[T, U any](s []T, f func(T) U) []U {
 @@hint
 نفس فكرة `FilterEven` لكن بنوع عام `T` ودالة شرط تُمرَّر كوسيط.
 @@starter
-package solution
+package main
 
 // Filter returns the elements of s for which keep returns true.
 func Filter[T any](s []T, keep func(T) bool) []T {
@@ -73,7 +73,7 @@ func Filter[T any](s []T, keep func(T) bool) []T {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -102,7 +102,7 @@ func TestFilter(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Filter[T any](s []T, keep func(T) bool) []T {
 	out := make([]T, 0, len(s))
@@ -126,7 +126,7 @@ MaxOf(2.5)              // 2.5
 @@hint
 ابدأ بـ `m := first` ثم `for _, v := range rest { if v > m { m = v } }`. (يمكنك أيضًا استخدام `max(m, v)` المدمجة.)
 @@starter
-package solution
+package main
 
 import "cmp"
 
@@ -137,7 +137,7 @@ func MaxOf[T cmp.Ordered](first T, rest ...T) T {
 	return zero
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -163,7 +163,7 @@ func TestMaxOf(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "cmp"
 

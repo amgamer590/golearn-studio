@@ -8,7 +8,7 @@
 @@hint
 أنشئ نسخة جديدة بـ `out := make([]int, len(nums))` ثم املأها: `out[len(nums)-1-i] = v`.
 @@starter
-package solution
+package main
 
 // Reverse returns a new slice with the elements of nums in reverse order.
 func Reverse(nums []int) []int {
@@ -16,7 +16,7 @@ func Reverse(nums []int) []int {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -40,7 +40,7 @@ func TestReverse(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Reverse(nums []int) []int {
 	out := make([]int, len(nums))
@@ -60,7 +60,7 @@ func Reverse(nums []int) []int {
 @@hint
 ابدأ بـ `out := []int{}` (وليس `var out []int`) ثم `append` للأعداد الزوجية.
 @@starter
-package solution
+package main
 
 // FilterEven returns only the even numbers of nums.
 func FilterEven(nums []int) []int {
@@ -68,7 +68,7 @@ func FilterEven(nums []int) []int {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -90,7 +90,7 @@ func TestFilterEven(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func FilterEven(nums []int) []int {
 	out := []int{}
@@ -116,7 +116,7 @@ Rotate([]int{1,2,3,4,5}, 2) // [4 5 1 2 3]
 @@hint
 احسب `k = ((k % n) + n) % n` ثم `append(nums[n-k:], nums[:n-k]...)` على نسخة جديدة.
 @@starter
-package solution
+package main
 
 // Rotate returns a copy of nums rotated k steps to the right.
 func Rotate(nums []int, k int) []int {
@@ -124,7 +124,7 @@ func Rotate(nums []int, k int) []int {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -159,7 +159,7 @@ func TestRotate(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Rotate(nums []int, k int) []int {
 	n := len(nums)

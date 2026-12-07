@@ -10,7 +10,7 @@
 @@hint
 لكل جزء: `wg.Add(1)` ثم `go func(lo, hi int) { defer wg.Done(); ... }(lo, hi)`. اكتب نتيجة كل جزء في خانته من slice `sums` (بدون سباق بيانات) ثم اجمعها بعد `wg.Wait()`.
 @@starter
-package solution
+package main
 
 // ParallelSum sums nums using `parts` goroutines.
 func ParallelSum(nums []int, parts int) int {
@@ -18,7 +18,7 @@ func ParallelSum(nums []int, parts int) int {
 	return 0
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -44,7 +44,7 @@ func TestParallelSum(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "sync"
 
@@ -99,7 +99,7 @@ for sq := range Squares([]int{1, 2, 3}) {
 @@hint
 أنشئ `out := make(chan int)` ثم `go func() { defer close(out); for ... { out <- n*n } }()` ثم `return out`.
 @@starter
-package solution
+package main
 
 // Squares returns a channel that yields the square of each number, then closes.
 func Squares(nums []int) <-chan int {
@@ -107,7 +107,7 @@ func Squares(nums []int) <-chan int {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -161,7 +161,7 @@ func TestSquaresReturnsImmediately(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Squares(nums []int) <-chan int {
 	out := make(chan int)
@@ -185,7 +185,7 @@ func Squares(nums []int) <-chan int {
 @@hint
 أرسل **فهارس** المهام عبر قناة `idx := make(chan int)`؛ كل عامل يقرأ الفهرس ويكتب `results[i] = f(jobs[i])`، ثم أغلق القناة وانتظر `wg.Wait()`.
 @@starter
-package solution
+package main
 
 // WorkerPool applies f to every job using at most `workers` goroutines.
 // results[i] must correspond to jobs[i].
@@ -194,7 +194,7 @@ func WorkerPool(jobs []int, workers int, f func(int) int) []int {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -248,7 +248,7 @@ func TestWorkerPoolConcurrencyLimit(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "sync"
 

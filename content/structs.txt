@@ -9,7 +9,7 @@
 @@hint
 الـ method تُعرّف هكذا: `func (r Rectangle) Area() float64 { return r.Width * r.Height }`.
 @@starter
-package solution
+package main
 
 // Rectangle is an axis-aligned rectangle.
 type Rectangle struct {
@@ -29,7 +29,7 @@ func (r Rectangle) Perimeter() float64 {
 	return 0
 }
 @@test
-package solution
+package main
 
 import (
 	"math"
@@ -49,7 +49,7 @@ func TestRectangle(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 type Rectangle struct {
 	Width  float64
@@ -68,7 +68,7 @@ func (r Rectangle) Perimeter() float64 { return 2 * (r.Width + r.Height) }
 @@hint
 `func (a *Account) Deposit(amount float64) { ... }` — العلامة `*` تجعل التعديل يؤثر على الحساب الأصلي وليس على نسخة.
 @@starter
-package solution
+package main
 
 // Account is a simple bank account.
 type Account struct {
@@ -86,7 +86,7 @@ func (a *Account) Withdraw(amount float64) bool {
 	return false
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -120,7 +120,7 @@ func TestAccountPointer(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 type Account struct {
 	Balance float64
@@ -153,7 +153,7 @@ func (a *Account) Withdraw(amount float64) bool {
 @@hint
 الـ slice الصفرية (nil) صالحة للاستخدام مع `append`. للإزالة: `s.items = s.items[:len(s.items)-1]`. استخدم pointer receivers.
 @@starter
-package solution
+package main
 
 // Stack is a LIFO stack of ints. The zero value is ready to use.
 type Stack struct {
@@ -183,7 +183,7 @@ func (s *Stack) Len() int {
 	return 0
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -221,7 +221,7 @@ func TestStack(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 type Stack struct {
 	items []int

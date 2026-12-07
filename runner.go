@@ -135,7 +135,21 @@ func (r *Runner) exec(ctx context.Context, dir string, name string, args ...stri
 
 var testLine = regexp.MustCompile(`^--- (PASS|FAIL): (\S+)`)
 
-// RunTests compiles solution + test file and runs the tests.
+func ensureMainPkg(code string) string {
+	for _, line := range strings.Split(code, "\n") {
+		tr := strings.TrimSpace(line)
+		if tr == "" || strings.HasPrefix(tr, "//") {
+			continue
+		}
+		if strings.HasPrefix(tr, "package ") {
+			return strings.Replace(code, line, strings.Replace(line, tr, "package main", 1), 1)
+		}
+		break
+	}
+	return "package main\n\n" + code
+}
+
+// RunTests compiles main + test file and runs the tests.
 func (r *Runner) RunTests(ctx context.Context, code, testCode string) RunResult {
 	return r.RunTestsFilter(ctx, code, testCode, "")
 }
@@ -160,8 +174,8 @@ func (r *Runner) RunTestsFilter(ctx context.Context, code, testCode, filter stri
 		return res
 	}
 	defer os.RemoveAll(dir)
-	_ = os.WriteFile(filepath.Join(dir, "solution.go"), []byte(code), 0o644)
-	_ = os.WriteFile(filepath.Join(dir, "solution_test.go"), []byte(testCode), 0o644)
+	_ = os.WriteFile(filepath.Join(dir, "main.go"), []byte(ensureMainPkg(code)), 0o644)
+	_ = os.WriteFile(filepath.Join(dir, "main_test.go"), []byte(ensureMainPkg(testCode)), 0o644)
 
 	cctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
@@ -271,8 +285,9 @@ func cleanOutput(out, dir string) string {
 		keep = append(keep, line)
 	}
 	out = strings.Join(keep, "\n")
-	out = strings.ReplaceAll(out, `.\solution_test.go`, "solution_test.go")
-	out = strings.ReplaceAll(out, `.\solution.go`, "solution.go")
+	out = strings.ReplaceAll(out, `.\solution_test.go`, "main_test.go")
+	out = strings.ReplaceAll(out, `.\main_test.go`, "main_test.go")
+	out = strings.ReplaceAll(out, `.\solution.go`, "main.go")
 	out = strings.ReplaceAll(out, `.\repl.go`, "repl.go")
 	out = strings.ReplaceAll(out, `.\main.go`, "main.go")
 	return strings.TrimSpace(out)

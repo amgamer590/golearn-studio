@@ -9,7 +9,7 @@
 @@hint
 استخدم `math.Pi`. وفي `TotalArea` كرّر على الـ slice واستدعِ `s.Area()` لكل عنصر.
 @@starter
-package solution
+package main
 
 import "math"
 
@@ -38,7 +38,7 @@ func TotalArea(shapes []Shape) float64 {
 	return 0
 }
 @@test
-package solution
+package main
 
 import (
 	"math"
@@ -68,7 +68,7 @@ func TestTotalArea(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "math"
 
@@ -104,7 +104,7 @@ type Stringer interface { String() string }
 @@hint
 `func (p Person) String() string { return fmt.Sprintf("%s (%d)", p.Name, p.Age) }`
 @@starter
-package solution
+package main
 
 type Person struct {
 	Name string
@@ -117,7 +117,7 @@ func (p Person) String() string {
 	return ""
 }
 @@test
-package solution
+package main
 
 import (
 	"fmt"
@@ -139,7 +139,7 @@ func TestPersonString(t *testing.T) {
 	_ = s
 }
 @@solution
-package solution
+package main
 
 import "fmt"
 
@@ -171,7 +171,7 @@ case nil: ...
 ```
 داخل كل `case` يصبح `x` من النوع المحدد.
 @@starter
-package solution
+package main
 
 // Describe returns a description of v based on its dynamic type.
 func Describe(v interface{}) string {
@@ -179,7 +179,7 @@ func Describe(v interface{}) string {
 	return ""
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -198,7 +198,7 @@ func TestDescribe(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "fmt"
 

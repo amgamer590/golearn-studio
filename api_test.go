@@ -152,12 +152,20 @@ func TestTerminalAndStaticExport(t *testing.T) {
 	// Multi-file terminal REPL execution with an exercise function in scope
 	code, res := call(t, h, "POST", "/api/terminal/exec", map[string]any{
 		"files": map[string]string{
-			"solution.go": "package main\nfunc CelsiusToFahrenheit(c float64) float64 { return c*9/5 + 32 }\n",
-			"repl.go":     "package main\nimport \"fmt\"\nfunc main() { fmt.Println(CelsiusToFahrenheit(100)) }\n",
+			"main.go": "package main\nfunc CelsiusToFahrenheit(c float64) float64 { return c*9/5 + 32 }\n",
+			"repl.go": "package main\nimport \"fmt\"\nfunc main() { fmt.Println(CelsiusToFahrenheit(100)) }\n",
 		},
 	})
 	if code != 200 || res["ok"] != true || res["output"] != "212" {
 		t.Fatalf("terminal exec failed: %d %+v", code, res)
+	}
+
+	// User writing package main + their own func main() inside an exercise must pass cleanly
+	code, mres := call(t, h, "POST", "/api/tasks/basics-celsius/run", map[string]string{
+		"code": "package main\nimport \"fmt\"\nfunc CelsiusToFahrenheit(c float64) float64 { return c*9/5 + 32 }\nfunc main() { fmt.Println(CelsiusToFahrenheit(37)) }\n",
+	})
+	if code != 200 || mres["result"].(map[string]any)["ok"] != true {
+		t.Fatalf("package main + func main() should pass exercise tests: %d %+v", code, mres)
 	}
 
 	// Filtered go test -run runs matching test without marking entire task solved

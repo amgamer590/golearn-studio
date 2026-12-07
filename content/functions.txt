@@ -9,7 +9,7 @@
 @@hint
 `nums` داخل الدالة هي slice عادية. ابدأ بالعنصر الأول كأصغر وأكبر ثم قارن الباقي. القيم المُسمّاة `min, max, ok` تُعرّف تلقائيًا.
 @@starter
-package solution
+package main
 
 // MinMax returns the smallest and largest of nums.
 func MinMax(nums ...int) (min, max int, ok bool) {
@@ -17,7 +17,7 @@ func MinMax(nums ...int) (min, max int, ok bool) {
 	return
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -39,7 +39,7 @@ func TestMinMax(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func MinMax(nums ...int) (min, max int, ok bool) {
 	if len(nums) == 0 {
@@ -68,7 +68,7 @@ func MinMax(nums ...int) (min, max int, ok bool) {
 @@hint
 احتفظ بمتغيرين `a, b := 0, 1` وكرّر `a, b = b, a+b` عدد `n` مرة، ثم ارجع `a`.
 @@starter
-package solution
+package main
 
 // Fibonacci returns the n-th Fibonacci number (0-indexed), or -1 for n < 0.
 func Fibonacci(n int) int {
@@ -76,7 +76,7 @@ func Fibonacci(n int) int {
 	return 0
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -89,7 +89,7 @@ func TestFibonacci(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Fibonacci(n int) int {
 	if n < 0 {
@@ -117,7 +117,7 @@ c() // 20
 @@hint
 عرّف متغير `current := start` داخل `MakeCounter` ثم ارجع `func() int { ... }` تستخدمه وتعدّله — هذا هو الـ closure.
 @@starter
-package solution
+package main
 
 // MakeCounter returns a function that yields start, start+step, start+2*step, ...
 func MakeCounter(start, step int) func() int {
@@ -125,7 +125,7 @@ func MakeCounter(start, step int) func() int {
 	return nil
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -153,7 +153,7 @@ func TestCountersAreIndependent(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func MakeCounter(start, step int) func() int {
 	cur := start

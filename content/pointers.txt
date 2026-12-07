@@ -10,14 +10,14 @@ SwapInts(&x, &y)
 @@hint
 `*a` هو القيمة التي يشير إليها المؤشر `a`. التبديل: `*a, *b = *b, *a`.
 @@starter
-package solution
+package main
 
 // SwapInts swaps the values pointed to by a and b.
 func SwapInts(a, b *int) {
 	// TODO
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -34,7 +34,7 @@ func TestSwapInts(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func SwapInts(a, b *int) {
 	*a, *b = *b, *a
@@ -51,7 +51,7 @@ func SwapInts(a, b *int) {
 @@hint
 في Go من الآمن إرجاع عنوان متغير محلي: `return &v` (المُترجم ينقله إلى الـ heap تلقائيًا).
 @@starter
-package solution
+package main
 
 // NewInt returns a pointer to a new int holding v.
 func NewInt(v int) *int {
@@ -64,7 +64,7 @@ func Double(p *int) {
 	// TODO
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -97,7 +97,7 @@ func TestDouble(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func NewInt(v int) *int { return &v }
 
@@ -118,7 +118,7 @@ func Double(p *int) {
 @@hint
 احتفظ بثلاثة مؤشرات: `prev` و `cur` و `next`. في كل خطوة: `next = cur.Next` ثم `cur.Next = prev` ثم تقدّم `prev = cur; cur = next`.
 @@starter
-package solution
+package main
 
 // Node is a singly linked list node.
 type Node struct {
@@ -150,7 +150,7 @@ func ReverseList(head *Node) *Node {
 	return head
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -184,7 +184,7 @@ func TestReverseInPlace(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 type Node struct {
 	Val  int

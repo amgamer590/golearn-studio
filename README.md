@@ -97,13 +97,13 @@ web/           الواجهة (index.html, style.css, app.js)
 @@hint
 تلميح
 @@starter
-package solution
+package main
 ...
 @@test
-package solution
+package main
 ...
 @@solution
-package solution
+package main
 ...
 ```
 

@@ -7,7 +7,7 @@
 @@hint
 `errors.New("division by zero")` تنشئ خطأ. وفي الحالة الناجحة ارجع `a / b, nil`.
 @@starter
-package solution
+package main
 
 // Divide returns a/b or an error when b is zero.
 func Divide(a, b float64) (float64, error) {
@@ -15,7 +15,7 @@ func Divide(a, b float64) (float64, error) {
 	return 0, nil
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -40,7 +40,7 @@ func TestDivide(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "errors"
 
@@ -62,7 +62,7 @@ func Divide(a, b float64) (float64, error) {
 @@hint
 `fmt.Errorf("sqrt(%v): %w", x, ErrNegative)` — الرمز `%w` يحافظ على الخطأ الأصلي ليتعرف عليه `errors.Is`.
 @@starter
-package solution
+package main
 
 import "errors"
 
@@ -75,7 +75,7 @@ func Sqrt(x float64) (float64, error) {
 	return 0, nil
 }
 @@test
-package solution
+package main
 
 import (
 	"errors"
@@ -109,7 +109,7 @@ func TestSqrtNegative(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import (
 	"errors"
@@ -140,7 +140,7 @@ func Sqrt(x float64) (float64, error) {
 @@hint
 اجعل `Error()` بـ pointer receiver وارجع `&ValidationError{...}`. ⚠️ لا ترجع `*ValidationError` nil مباشرة كـ `error` — اكتب `return nil` صريحة.
 @@starter
-package solution
+package main
 
 // ValidationError describes an invalid field.
 type ValidationError struct {
@@ -160,7 +160,7 @@ func ValidateAge(age int) error {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"errors"
@@ -206,7 +206,7 @@ func TestValidateAgeErrors(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 type ValidationError struct {
 	Field string

@@ -337,6 +337,8 @@ func (s *Server) handleTask(w http.ResponseWriter, r *http.Request) {
 	code := p.Code
 	if code == "" {
 		code = t.Starter
+	} else {
+		code = strings.Replace(code, "package solution", "package main", 1)
 	}
 	writeJSON(w, 200, map[string]any{
 		"task":           s.view(t, s.store.AllProgress(), s.store.LearnedSet()),

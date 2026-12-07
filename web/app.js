@@ -138,13 +138,20 @@ async function playCompile(bodyStr) {
   return { ok: (data.Status || 0) === 0 && !timedOut, phase: "run", output: out, timedOut, millis };
 }
 
-const toMainPkg = (src) => String(src).replace(/^\s*package\s+[A-Za-z_]\w*/m, "package main");
+function toMainPkg(src) {
+  const s = String(src);
+  if (/^\s*package\s+[A-Za-z_]\w*/m.test(s)) {
+    return s.replace(/^\s*package\s+[A-Za-z_]\w*/m, "package main");
+  }
+  return "package main\n\n" + s;
+}
+const neutralizeUserMain = (src) => toMainPkg(src).replace(/\bfunc\s+main\s*\(/g, "func _golearnUserMain(");
 
 async function runCloudTests(code, testCode, filter = "") {
   const names = [...String(testCode).matchAll(/func\s+(Test[A-Za-z0-9_]+)\s*\(\s*\w+\s+\*testing\.T\s*\)/g)].map((m) => m[1]);
   const filterArg = filter.trim() ? `, "-test.run", ${JSON.stringify(filter.trim())}` : "";
   const runnerGo = `package main\nimport (\n\t"os"\n\t"regexp"\n\t"testing"\n)\nfunc main() {\n\tos.Args = append(os.Args, "-test.v"${filterArg})\n\ttesting.Main(regexp.MatchString, []testing.InternalTest{\n${names.map((n) => `\t\t{${JSON.stringify(n)}, ${n}},`).join("\n")}\n\t}, nil, nil)\n}\n`;
-  const txtar = `-- solution.go --\n${toMainPkg(code)}\n-- solution_test.go --\n${toMainPkg(testCode)}\n-- runner_main.go --\n${runnerGo}`;
+  const txtar = `-- main.go --\n${neutralizeUserMain(code)}\n-- tests.go --\n${toMainPkg(testCode)}\n-- runner_main.go --\n${runnerGo}`;
   const r = await playCompile(txtar);
   if (r.phase === "compile") return r;
   r.phase = "test";
@@ -240,7 +247,8 @@ async function cloudApi(method, path, body) {
     const t = tasks.find((x) => x.id === m[1]);
     if (!t) throw new Error("التمرين غير موجود");
     const p = s.progress[t.id] || {};
-    return { task: viewTask(t), code: p.code || t.starter, solutionViewed: !!p.solutionViewed };
+    const saved = p.code ? p.code.replace(/^\s*package\s+solution\b/m, "package main") : "";
+    return { task: viewTask(t), code: saved || t.starter, solutionViewed: !!p.solutionViewed };
   }
   m = pathname.match(/^\/tasks\/([\w-]+)\/code$/);
   if (method === "PUT" && m) {
@@ -627,9 +635,10 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
   const chips = task
     ? [
         { label: "go test -v", cmd: "go test -v" },
-        { label: `جرّب: ${sample.length > 34 ? sample.slice(0, 32) + "…" : sample}`, cmd: sample },
+        { label: sample.length > 34 ? sample.slice(0, 32) + "…" : sample, cmd: sample },
+        { label: "go run .", cmd: "go run ." },
         { label: "hint", cmd: "hint" },
-        { label: "cat solution.go", cmd: "cat solution.go" },
+        { label: "cat main.go", cmd: "cat main.go" },
         { label: "clear", cmd: "clear" },
         { label: "help", cmd: "help" },
       ]
@@ -654,7 +663,7 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
     <form class="term-input-row" autocomplete="off">
       <span class="term-ps1"><b>golearn</b>:${esc(dirLabel)}$</span>
       <input class="term-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-        placeholder="${esc(task ? `اكتب أمرًا مثل go test -v أو جرّب دالتك: ${sample}` : 'اكتب أي تعبير Go أو أمر مثل help أو tasks…')}">
+        placeholder="${esc(task ? `go test -v   |   ${sample}   |   help` : 'fmt.Println("Hello Go!")   |   tasks   |   help')}">
       <button class="term-run-btn" type="submit">تشغيل ↵</button>
     </form>
   </div>`;
@@ -683,14 +692,14 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
 
   print(
     task
-      ? `مرحبًا في تيرمنال التمرين (${task.title}) — دوال ملف solution.go متاحة مباشرة هنا!\nجرّب الضغط على الأزرار بالأعلى أو اكتب: ${sample} أو go test -v (اكتب help لكل الأوامر).`
-      : "مرحبًا في تيرمنال Go التفاعلي! اكتب أي تعبير أو كود Go ليُنفَّذ فورًا، أو اكتب tasks لعرض التمارين و cd <id> لفتح أي تمرين.",
+      ? `مرحبًا في تيرمنال التمرين (${task.title}) — دوال ملف main.go متاحة مباشرة هنا!\nاضغط أحد الأزرار بالأعلى أو اكتب go test -v أو استدعِ دالتك مباشرة (اكتب help لكل الأوامر).`
+      : "مرحبًا في تيرمنال Go التفاعلي! اكتب أي تعبير أو كود Go ليُنفَّذ فورًا، أو اكتب tasks لعرض التمارين.",
     "muted"
   );
 
   $(".term-card", host).addEventListener("click", (e) => {
     if (window.getSelection()?.toString()) return;
-    if (!e.target.closest("button") && !e.target.closest("a")) input.focus();
+    if (!e.target.closest("button") && !e.target.closest("a")) input.focus({ preventScroll: true });
   });
 
   $$("[data-chip]", host).forEach((b) => b.addEventListener("click", () => {
@@ -733,22 +742,21 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
     if (cmd === "help" || cmd === "?") {
       print([
         "الأوامر المتاحة في تيرمنال GoLearn:",
-        "  <تعبير أو كود Go>     تشغيل مباشر مع دوال التمرين (مثال: " + sample + ")",
-        "  go test [-v]          تشغيل اختبارات التمرين الحالي",
-        "  go test -run <Name>   تشغيل اختبار محدد بالاسم",
-        "  cat solution.go       عرض الكود المكتوب في المحرر",
-        "  hint                  عرض تلميح التمرين الحالي",
-        "  tasks [topic]         عرض قائمة التمارين وحالتها",
-        "  cd <task-id>          الانتقال إلى تمرين والبدء بتجربته في التيرمنال",
-        "  reset-session         تصفير المتغيرات المحفوظة في الجلسة",
-        "  ls / pwd / go version أوامر البيئة",
-        "  clear (أو Ctrl+L)     مسح الشاشة",
+        "• go test -v : تشغيل اختبارات التمرين الحالي",
+        "• go test -run Name : تشغيل اختبار محدد بالاسم",
+        "• go run . : تشغيل دالة func main() إن كتبتها في main.go",
+        "• cat main.go : عرض الكود المكتوب في المحرر",
+        "• hint : عرض تلميح التمرين الحالي",
+        "• tasks : عرض قائمة التمارين وحالتها",
+        "• cd task-id : الانتقال إلى تمرين آخر",
+        "• reset-session : تصفير المتغيرات المحفوظة في الجلسة",
+        "• clear : مسح الشاشة (أو Ctrl+L)",
       ].join("\n"), "muted", cmd);
       return;
     }
     if (cmd === "pwd") { print(dirLabel.replace("~", "/home/gopher"), "", cmd); return; }
     if (cmd === "ls" || cmd === "dir") {
-      print(task ? "go.mod   solution.go   solution_test.go" : "go.mod   repl.go   tasks/", "", cmd);
+      print(task ? "go.mod   main.go   main_test.go" : "go.mod   repl.go   tasks/", "", cmd);
       return;
     }
     if (cmd === "go version") {
@@ -756,20 +764,20 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
       return;
     }
     if (cmd === "go env") {
-      print(`GO111MODULE=on\nMODE=${isCloud ? "cloud (GitHub Pages)" : "local (127.0.0.1)"}\nTASK=${task ? task.id : "none"}`, "muted", cmd);
+      print(`GO111MODULE=on\nMODE=${isCloud ? "cloud (GitHub Pages)" : "local (127.0.0.1)"}\nTASK=${task ? task.id : "none"}`, "", cmd);
       return;
     }
     if (cmd === "reset-session") {
       sessionStmts = [];
-      print("تم تصفير متغيرات الجلسة.", "ok", cmd);
+      print("تم تصفير متغيرات الجلسة.", "muted", cmd);
       return;
     }
     if (cmd === "hint") {
-      print(task ? (task.hint || "لا يوجد تلميح لهذا التمرين.") : "افتح تمرينًا أولًا بـ cd <task-id> أو من صفحة التمارين.", "muted", cmd);
+      print(task ? (task.hint || "لا يوجد تلميح لهذا التمرين.") : "افتح تمرينًا أولًا من صفحة التمارين.", "muted", cmd);
       return;
     }
-    if (cmd === "cat solution.go" || cmd === "code") {
-      print(getCode ? getCode() : "// افتح تمرينًا لعرض solution.go", "", cmd);
+    if (cmd === "cat main.go" || cmd === "cat solution.go" || cmd === "code") {
+      print(getCode ? getCode() : "// افتح تمرينًا لعرض main.go", "", cmd);
       return;
     }
 
@@ -780,7 +788,7 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
       pendingOut.className = "term-out " + kind;
       pendingOut.textContent = text;
       logEl.scrollTop = logEl.scrollHeight;
-      busy = false; runBtn.disabled = false; input.disabled = false; input.focus();
+      busy = false; runBtn.disabled = false; input.disabled = false; input.focus({ preventScroll: true });
     };
 
     try {
@@ -788,19 +796,21 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
         const tp = cmd.split(/\s+/)[1] || (task ? task.topic : "");
         const list = await api("GET", "/tasks" + (tp ? `?topic=${encodeURIComponent(tp)}` : ""));
         if (!list.length) return finish("لا توجد تمارين مطابقة.", "muted");
-        const lines = list.map((t) => `${t.solved ? "✓" : "○"} ${t.id.padEnd(24)} [${diffName[t.difficulty]}] ${t.title}`);
-        return finish(lines.join("\n") + "\n\nاستخدم: cd <task-id> لفتح أي تمرين.", "");
+        const lines = list.map((t) => `${t.solved ? "✓" : "○"} ${t.id.padEnd(24)} (${t.difficulty}/3)  ${t.title}`);
+        finish(lines.join("\n"), "");
+        print("لفتح أي تمرين اكتب: cd متبوعًا بمعرّف التمرين.", "muted");
+        return;
       }
       const cdMatch = cmd.match(/^(?:cd|open)\s+([\w-]+)$/);
       if (cdMatch) {
         const target = cdMatch[1];
         await api("GET", `/tasks/${target}`);
-        finish(`الانتقال إلى ${target}…`, "ok");
+        finish(`Opening ${target}...`, "ok");
         location.hash = `#/practice/${target}`;
         return;
       }
       if (/^go\s+test\b/.test(cmd)) {
-        if (!task) return finish("أنت في التيرمنال العام — افتح تمرينًا أولًا (اكتب tasks ثم cd <task-id>) لتشغيل go test.", "err");
+        if (!task) return finish("افتح تمرينًا أولًا لتشغيل الاختبارات عليه.", "muted");
         const rm = cmd.match(/-run(?:=|\s+)([^\s"']+|"[^"]+"|'[^']+')/);
         const filter = rm ? rm[1].replace(/^['"]|['"]$/g, "") : "";
         const code = getCode ? getCode() : task.starter;
@@ -809,16 +819,18 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
         const out = r.output || (r.ok ? "PASS" : "FAIL");
         return finish(`${out}\n(${r.millis}ms)`, r.ok ? "ok" : "err");
       }
-      if (/^go\s+run\b/.test(cmd) && getCode && /\bfunc\s+main\s*\(/.test(getCode())) {
-        const r = await api("POST", "/playground/run", { code: getCode() });
-        return finish(r.output || "(لا يوجد إخراج)", r.ok ? "ok" : "err");
+      if (/^go\s+run\b/.test(cmd)) {
+        if (getCode && /\bfunc\s+main\s*\(/.test(getCode())) {
+          const r = await api("POST", "/playground/run", { code: toMainPkg(getCode()) });
+          return finish(r.output || "(لا يوجد إخراج)", r.ok ? "ok" : "err");
+        }
+        return finish("لا توجد دالة func main() في main.go حاليًا — يمكنك كتابة func main() في المحرر لتشغيلها بـ go run . أو تجربة استدعاء دالتك مباشرة هنا.", "muted");
       }
 
-      /* Live Go REPL evaluation (with current exercise's solution.go in scope!) */
+      /* Live Go REPL evaluation (with current exercise's main.go in scope, even if user wrote func main()!) */
       const baseFiles = {};
       if (getCode) {
-        const userCode = getCode();
-        if (!/\bfunc\s+main\s*\(/.test(userCode)) baseFiles["solution.go"] = toMainPkg(userCode);
+        baseFiles["main.go"] = neutralizeUserMain(getCode());
       }
 
       const looksLikeStmt = /(?:^|[;\n])\s*(?:var|const|type|for|if|switch|select|go|defer)\b|:=|(?:^|[^=!<>])=(?:[^=]|$)|\+\+|--|\bfmt\.Print|\bprintln\s*\(|\bprint\s*\(/.test(cmd);
@@ -844,7 +856,7 @@ function createTerminal(host, { task = null, getCode = null, onTestResult = null
     }
   }
 
-  return { runCommand: execCommand, focus: () => input.focus() };
+  return { runCommand: execCommand, focus: () => input.focus({ preventScroll: true }) };
 }
 
 /* ---------- routing ---------- */
@@ -874,7 +886,7 @@ async function route() {
       const html = await fn(...m.slice(1));
       if (token !== routeToken) return;
       if (typeof html === "string") app.innerHTML = html;
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       afterRender.splice(0).forEach((f) => f());
     } catch (e) {
       if (token !== routeToken) return;
@@ -911,7 +923,7 @@ async function pageHome() {
   return `
   <section class="hero">
     <span class="eyebrow">تعلّم لغة Go بالتطبيق العملي · يعمل على أي جهاز</span>
-    <h1>اكتب. اختبر. أتقن Go.</h1>
+    <h1>اكتب. اختبر. أتقن Go&rlm;.</h1>
     <p>أخبر التطبيق بما تعلمته اليوم، وسيعطيك تمارين حقيقية مع تيرمنال تفاعلي لتجربة دوالك واختبارها فورًا.</p>
     <div class="actions">
       <a class="btn light" href="#/practice">ابدأ التمرين التالي ${icon("next")}</a>
@@ -1125,7 +1137,7 @@ async function pageTask(id) {
     </section>
     <section>
       <div class="editor-card">
-        <div class="editor-bar"><div class="dots3"><i></i><i></i><i></i></div><span class="fname">solution.go</span>
+        <div class="editor-bar"><div class="dots3"><i></i><i></i><i></i></div><span class="fname">main.go</span>
           <div class="tools"><button class="btn sm ghost" id="reset" title="إعادة الكود الابتدائي">${icon("reset")} إعادة</button><button class="btn sm light" id="run">${icon("play")} تشغيل الاختبارات</button></div></div>
         <div id="editor"></div>
       </div>

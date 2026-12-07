@@ -11,7 +11,7 @@
 @@hint
 الأنواع في Go صارمة: لا تخلط `int` مع `float64`. اكتب الأرقام كـ `9.0` و `5.0` أو اتركها كثوابت بدون نوع.
 @@starter
-package solution
+package main
 
 // CelsiusToFahrenheit converts degrees Celsius to Fahrenheit.
 func CelsiusToFahrenheit(c float64) float64 {
@@ -19,7 +19,7 @@ func CelsiusToFahrenheit(c float64) float64 {
 	return 0
 }
 @@test
-package solution
+package main
 
 import (
 	"math"
@@ -35,7 +35,7 @@ func TestCelsiusToFahrenheit(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func CelsiusToFahrenheit(c float64) float64 {
 	return c*9/5 + 32
@@ -51,7 +51,7 @@ func CelsiusToFahrenheit(c float64) float64 {
 @@hint
 الدالة تُعرّف هكذا: `func Swap(a, b string) (string, string)` ثم `return b, a`.
 @@starter
-package solution
+package main
 
 // Swap returns its two arguments in reverse order.
 func Swap(a, b string) (string, string) {
@@ -59,7 +59,7 @@ func Swap(a, b string) (string, string) {
 	return "", ""
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -73,7 +73,7 @@ func TestSwap(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Swap(a, b string) (string, string) {
 	return b, a
@@ -89,7 +89,7 @@ func Swap(a, b string) (string, string) {
 @@hint
 `float64(a + b + c) / 3` — لاحظ أن التحويل يتم قبل القسمة.
 @@starter
-package solution
+package main
 
 // Average returns the arithmetic mean of three integers.
 func Average(a, b, c int) float64 {
@@ -97,7 +97,7 @@ func Average(a, b, c int) float64 {
 	return 0
 }
 @@test
-package solution
+package main
 
 import (
 	"math"
@@ -116,7 +116,7 @@ func TestAverage(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Average(a, b, c int) float64 {
 	return float64(a+b+c) / 3

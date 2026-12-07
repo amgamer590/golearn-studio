@@ -8,7 +8,7 @@
 @@hint
 أنشئ map بـ `make(map[int]string)` ثم `for k, v := range m { out[v] = k }`.
 @@starter
-package solution
+package main
 
 // Invert swaps keys and values of m.
 func Invert(m map[string]int) map[int]string {
@@ -16,7 +16,7 @@ func Invert(m map[string]int) map[int]string {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -38,7 +38,7 @@ func TestInvert(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Invert(m map[string]int) map[int]string {
 	out := make(map[int]string, len(m))
@@ -59,7 +59,7 @@ func Invert(m map[string]int) map[int]string {
 @@hint
 استخدم `strings.Fields(s)` لتقسيم النص و `strings.ToLower`. وفي الـ map: `counts[w]++` تعمل حتى لو المفتاح غير موجود.
 @@starter
-package solution
+package main
 
 // WordCount counts case-insensitive word occurrences in s.
 func WordCount(s string) map[string]int {
@@ -67,7 +67,7 @@ func WordCount(s string) map[string]int {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -96,7 +96,7 @@ func TestWordCount(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "strings"
 
@@ -119,7 +119,7 @@ func WordCount(s string) map[string]int {
 @@hint
 الطول بالحروف: `utf8.RuneCountInString(w)`. وأضف للمجموعة بـ `out[n] = append(out[n], w)` — `append` على slice غير موجودة (nil) تعمل بدون مشاكل.
 @@starter
-package solution
+package main
 
 // GroupByLength groups words by their length in characters (runes).
 func GroupByLength(words []string) map[int][]string {
@@ -127,7 +127,7 @@ func GroupByLength(words []string) map[int][]string {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -145,7 +145,7 @@ func TestGroupByLength(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "unicode/utf8"
 

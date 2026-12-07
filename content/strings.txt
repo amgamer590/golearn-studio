@@ -9,7 +9,7 @@
 @@hint
 `strings.Fields` تقسم النص وتتجاهل المسافات الزائدة، ثم اعكس الـ slice وأعد الدمج بـ `strings.Join(words, " ")`.
 @@starter
-package solution
+package main
 
 // ReverseWords reverses the order of words in s.
 func ReverseWords(s string) string {
@@ -17,7 +17,7 @@ func ReverseWords(s string) string {
 	return ""
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -37,7 +37,7 @@ func TestReverseWords(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "strings"
 
@@ -63,7 +63,7 @@ func ReverseWords(s string) string {
 @@hint
 حوّل النص إلى `[]rune` من الحروف والأرقام فقط (`unicode.IsLetter`, `unicode.IsDigit`, `unicode.ToLower`) ثم قارن من الطرفين.
 @@starter
-package solution
+package main
 
 // IsPalindrome ignores case and any non letter/digit characters.
 func IsPalindrome(s string) bool {
@@ -71,7 +71,7 @@ func IsPalindrome(s string) bool {
 	return false
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -95,7 +95,7 @@ func TestIsPalindrome(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "unicode"
 
@@ -127,7 +127,7 @@ func IsPalindrome(s string) bool {
 @@hint
 `len(s)` يعطي البايتات. وللحروف: `utf8.RuneCountInString(s)` أو `len([]rune(s))`.
 @@starter
-package solution
+package main
 
 // CountRunes returns the number of bytes and the number of runes in s.
 func CountRunes(s string) (bytes, runes int) {
@@ -135,7 +135,7 @@ func CountRunes(s string) (bytes, runes int) {
 	return
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -154,7 +154,7 @@ func TestCountRunes(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "unicode/utf8"
 

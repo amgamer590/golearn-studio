@@ -11,7 +11,7 @@
 @@hint
 استخدم `for i := 1; i <= n; i++` و `i%3 == 0`. للتحويل إلى نص: `strconv.Itoa(i)`. افحص حالة 15 أولًا.
 @@starter
-package solution
+package main
 
 // FizzBuzz returns the classic FizzBuzz sequence from 1 to n.
 func FizzBuzz(n int) []string {
@@ -19,7 +19,7 @@ func FizzBuzz(n int) []string {
 	return nil
 }
 @@test
-package solution
+package main
 
 import (
 	"reflect"
@@ -45,7 +45,7 @@ func TestFizzBuzzEdge(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 import "strconv"
 
@@ -82,7 +82,7 @@ func FizzBuzz(n int) []string {
 @@hint
 استخدم `switch { case score > 100 || score < 0: ... case score >= 90: ... }` — الـ switch في Go بدون تعبير يتصرف كسلسلة if/else.
 @@starter
-package solution
+package main
 
 // Grade maps a numeric score to a letter grade.
 func Grade(score int) string {
@@ -90,7 +90,7 @@ func Grade(score int) string {
 	return ""
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -103,7 +103,7 @@ func TestGrade(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func Grade(score int) string {
 	switch {
@@ -131,7 +131,7 @@ func Grade(score int) string {
 @@hint
 جرّب القواسم `i` من 2 طالما `i*i <= n`. إذا قسم أي منها `n` فهو غير أولي.
 @@starter
-package solution
+package main
 
 // IsPrime reports whether n is a prime number.
 func IsPrime(n int) bool {
@@ -139,7 +139,7 @@ func IsPrime(n int) bool {
 	return false
 }
 @@test
-package solution
+package main
 
 import "testing"
 
@@ -158,7 +158,7 @@ func TestIsPrime(t *testing.T) {
 	}
 }
 @@solution
-package solution
+package main
 
 func IsPrime(n int) bool {
 	if n < 2 {
